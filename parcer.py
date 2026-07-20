@@ -71,12 +71,26 @@ class Metadata(Parcer):
         pass
 
     @staticmethod
-    def get_meta_data(content):
+    def get_meta_data(content: str) -> dict:
         data = {
             "zone": "normal",
             "color": "none",
             "max_drones": 1,
         }
+        optional = ["zone", "color", "max_drones"]
+        pattern = r"(\[.*\]))?$"
+        if not re.match(pattern, content):
+            raise ValueError("Message")
+        index: int = content.index("]")
+        split_content: list[str] = re.split(r"[\s]+", content[1:index].strip())
+        for item in split_content:
+            split_item = item.split("=")
+            if len(split_item) != 2:
+                raise ValueError("Message")
+            if split_item[0] not in optional or not split_item[1].isdigit():
+                raise ValueError("Message")
+            data[split_item[0]] = int(split_item[1])
+        return data
 
 
 class ZoneData(Parcer):
@@ -109,7 +123,7 @@ class Connection(Parcer):
     # TODO: link the zone by hes connect in node likedlist
 
 
-line = "hub: maze_a1 1 0 [[[[[[[[[[[]]]]]]]]]]]"
+line = "hub: maze_a1 1 0 [[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]"
 
 hub_pattern = r"^(hub|start_hub|end_hub):\s+([A-Za-z_][A-Za-z0-9_]*)\s+(-?\d+)\s+(-?\d+)\s*(?:\[(.*)\])?\s*$"
 
@@ -117,6 +131,12 @@ match = re.match(hub_pattern, line)
 
 if match:
     metadata = match.group(5)
+
+    data = {
+        "zone": "normal",
+        "color": "none",
+        "max_drones": 1,
+    }
 
     if metadata:
         for key, value in re.findall(r"(\w+)=([^\s]+)", metadata):
