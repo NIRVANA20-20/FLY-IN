@@ -5,12 +5,6 @@ import enum
 import re
 
 
-class HubType(enum):
-    HUB = (1,)
-    START_HUB = (2,)
-    END_HUB = 3
-
-
 class Parcer:
     def __init__(self, file_name: str):
         self.file_name: str = file_name
@@ -61,12 +55,14 @@ class Parcer:
 
 class ManagerParcer(Parcer):
 
-    @classmethod
+    @staticmethod
     def get_nb_drones(content: str):
-        # TODO: regexe of "nb_drones: <number>" check if is matsh and convert the nbr to int and create dict to return
-        split_content = content.split()
-        if len(split_content) > 1:
+        dict_return = {}
+        pattern = r"^\s*(\d+)\s*$"
+        if not re.match(pattern, content):
             raise ValueError("Message")
+        dict_return["nb_drones"] = int(re.sub(r"\s+", "", content))
+        return dict_return
 
 
 class Metadata(Parcer):
@@ -74,8 +70,13 @@ class Metadata(Parcer):
     def __init__(self):
         pass
 
-    # TODO: method for check forma and check if is item add
-    # TODO: if is valid wee have to parce data and check qlt of data {THES METHOD RETURN DICT OF METADATA}
+    @staticmethod
+    def get_meta_data(content):
+        data = {
+            "zone": "normal",
+            "color": "none",
+            "max_drones": 1,
+        }
 
 
 class ZoneData(Parcer):
@@ -83,8 +84,19 @@ class ZoneData(Parcer):
     def __init__(self):
         pass
 
-    # TODO: method for check forma and check if is item add
-    # TODO: check if the data is valid and if is dabliceted raise error and {THES METHOD RETURN DICT OF ZoneData}
+    @staticmethod
+    def get_zone_data(content: str):
+        dict_return: dict = {}
+        pattern = r"^(hub|start_hub|end_hub):\s+([A-Za-z_][A-Za-z0-9_]*)\s+(-?\d+)\s+(-?\d+)\s*$"
+        if not re.match(pattern, content):
+            raise ValueError("Message")
+        index: int = content.index(":")
+        split_content: list[str] = re.split(r"[\s]+", content[index + 1 :].strip())
+        print(split_content)
+        dict_return["type"] = content[:index]
+        dict_return["name"] = split_content[0]
+        dict_return["possition"] = tuple([int(split_content[1]), int(split_content[2])])
+        return dict_return
 
 
 class Connection(Parcer):
@@ -97,19 +109,19 @@ class Connection(Parcer):
     # TODO: link the zone by hes connect in node likedlist
 
 
-p = Parcer("dddd")
+line = "hub: maze_a1 1 0 [[[[[[[[[[[]]]]]]]]]]]"
 
-line_pattern: str = r"^((start_hub:|end_hub|hub:|connection)\s(\S+)\s(\S+)\s(\S+)$"
-mettadata_pattern = r"(\[.*\]))?"
-test = "start_hub: name x y []"
-index_left_bracket = test.index("[")
-index_right_bracket = test.rindex("]")
+hub_pattern = r"^(hub|start_hub|end_hub):\s+([A-Za-z_][A-Za-z0-9_]*)\s+(-?\d+)\s+(-?\d+)\s*(?:\[(.*)\])?\s*$"
 
-line_pattern_regex = re.compile(line_pattern)
-if re.search(mettadata_pattern, test):
-    print("it has mettadata")
-else:
-    print("dont have mettadata")
-print(line_pattern_regex.match(test))
-line_partes = test.split()
-print(line_partes)
+match = re.match(hub_pattern, line)
+
+if match:
+    metadata = match.group(5)
+
+    if metadata:
+        for key, value in re.findall(r"(\w+)=([^\s]+)", metadata):
+            if key == "max_drones":
+                value = int(value)
+            data[key] = value
+
+    print(data)
