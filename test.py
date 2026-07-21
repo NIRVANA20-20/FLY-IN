@@ -1,8 +1,23 @@
-data = "walid : 23 ans [jobe:none, City:Meknes]"
-
-colon_index = data.index(":")
-index_left_bracket = data.index("[")
-index_right_bracket = data.rindex("]")
-index_right_bracket = 0
-
-print(data[:colon_index])
+parser/
+│
+├── parser.py
+├── reader.py
+├── parser_factory.py
+│
+├── parsers/
+│      drone_parser.py
+│      hub_parser.py
+│      connection_parser.py
+│      metadata_parser.py
+│
+├── builder/
+│      maze_builder.py
+│
+├── model/
+│      maze.py
+│      hub.py
+│      connection.py
+│      metadata.py
+│
+└── validator/
+       validator.py
