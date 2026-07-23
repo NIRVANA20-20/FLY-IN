@@ -1,11 +1,12 @@
 import sys
 import time
-import enum
+from enum import Enum, auto
 import re
 from typing import Tuple, List
 from read_file import Readfile, Line
 from typing import Tuple
 from abc import abstractmethod, ABC
+from validator import Validator
 
 
 class Zonetype(Enum):
@@ -18,6 +19,7 @@ class Zonetype(Enum):
 class Parser(ABC):
     def __init__(self, line: Line):
         self.line = line
+        self.validator = Validator()
 
     @abstractmethod
     def parser(self): ...
@@ -26,12 +28,11 @@ class Parser(ABC):
 class DroneParser(Parser):
 
     def __init__(self, line: Line):
-        self.line_parse: Line = line
+        super.__init__(line)
         self.parser()
 
     def parser(self):
-        pattern = re.compile(r"^(nbr_drones:)\s+(-?\d+)")
-        if not pattern.match(self.line_parse.line):
+        if not self.validator.check_if_data_is_valid(self.line_parse.line):
             raise ValueError(f"the line {self.line.line_number} is not valid")
         index_start_parse = self.line_parse.line.index(":")
         self.nbr_drones = int(self.line_parse.line[index_start_parse:])
@@ -40,34 +41,42 @@ class DroneParser(Parser):
 class Zonedataparse(Parser):
 
     def __init_(self, line: Line):
-        self.line_parse = line
+        super.__init__(line)
         self.name: str
         self.coordone: Tuple
         self.parser()
 
     def parser(self):
-        pattern = re.compile(r"^(start_hub|end_hub|hub):\s[\S+]+\s(\S+)\s(\S+)$")
-        if not pattern.match(self.line_parse.line):
-            raise ValueError(f"the line {self.line.line_number} is not valid")
-        index_start_parse = self.line_parse.line.index(":")
-        part_of_line = self.line_parse.line[index_start_parse:]
-        split_data = part_of_line.split()
-        if len(split_data) != 3:
-            raise ValueError(f"the line {self.line.line_number} is not valid")
-        self.name = split_data[0].strip()
-        if not self.__get_coordone_zone(split_data[1:]):
-            raise ValueError(f"the line {self.line.line_number} is not valid")
+        data = self.line.line
+        if self.validator.check_if_is_metadata(data):
+            index_colon = data.index(":")
+            index_left_square_bracket = data.index("[")
+            index_right_square_bracket = data.index("]")
+            self.__parse_part_one(data[index_colon:index_left_square_bracket].strip())
+            self.__parse_part_two(
+                data[index_left_square_bracket:index_right_square_bracket].strip()
+            )
+        else:
+            set_index_colon = data.index(":")
+            self.__parse_part_one(data[set_index_colon:].strip())
 
-    def __get_coordone_zone(self, content: List) -> bool:
-        if not content[0].isdigit() or not content[1].isdigit():
-            return False
-        self.coordone = (int(content[0]), int(content[1]))
+    def __parse_part_one(self, content: str) -> bool:
+        if not self.validator.check_if_data_is_valid(content):
+            raise ValueError(f"the line {self.line.line_number} is not valid")
+        split_data = re.split(r"\s")
+        self.name = split_data[0]
+        if not split_data[1].isdigit() and not split_data[2].isdigit():
+            raise ValueError(f"in line {self.line.line_number} has (x,y) not valid")
+        self.coordone = (int(split_data[1]), int(split_data[2]))
+
+    def __parse_part_two(self, content: str) -> bool:
+        pass
 
 
 class Metadataparser(Parser):
 
     def __init__(self, line_parse: Line):
-        self.line_parse: Line = line_parse
+        super.__init__(line)
         self.color = None
         self.zone: Zonetype = Zonetype.NORMAL
         self.max_drones = 1
