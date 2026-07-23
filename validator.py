@@ -72,4 +72,7 @@ data = "hub: gate1"
 
 v = Validator()
 
-print(v.check_if_data_is_valid(data))
+my_data = dict(name=5)
+
+
+print(my_data)

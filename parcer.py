@@ -1,19 +1,9 @@
-import sys
-import time
-from enum import Enum, auto
 import re
-from typing import Tuple, List
-from read_file import Readfile, Line
 from typing import Tuple
+from read_file import Line
 from abc import abstractmethod, ABC
 from validator import Validator
-
-
-class Zonetype(Enum):
-    NORMAL = auto()
-    RESTRICTED = auto()
-    PRIORITY = auto()
-    BLOCKED = auto()
+from metadata import Metadatahub, Metadataconnection
 
 
 class Parser(ABC):
@@ -38,12 +28,13 @@ class DroneParser(Parser):
         self.nbr_drones = int(self.line_parse.line[index_start_parse:])
 
 
-class Zonedataparse(Parser):
+class hubparse(Parser):
 
     def __init_(self, line: Line):
         super.__init__(line)
         self.name: str
         self.coordone: Tuple
+        self.metadata: Metadatahub = Metadatahub()
         self.parser()
 
     def parser(self):
@@ -70,18 +61,34 @@ class Zonedataparse(Parser):
         self.coordone = (int(split_data[1]), int(split_data[2]))
 
     def __parse_part_two(self, content: str) -> bool:
-        pass
+        for token in content.split():
+            if not self.validator.check_if_metadata_is_valid(token):
+                raise ValueError(
+                    f"the metadata in line {self.line.line_number}"
+                    f" data {token} is not valid"
+                )
+        self.set_value_metadata(content)
 
+    def set_value_metadata(self, content: str):
+        for token in content.split():
+            key, value = dict(token)
+            match key:
+                case "zone":
+                    if not self.metadata.set_zone_time(value):
+                        raise ValueError(
+                            f"in line {self.line.line_number} "
+                            f"the value {value} is invalid"
+                        )
+                case "color":
+                    if not self.metadata.set_zone_time(value):
+                        raise ValueError(
+                            f"in line {self.line.line_number}"
+                            f"the value {value} is invalid"
+                        )
 
-class Metadataparser(Parser):
-
-    def __init__(self, line_parse: Line):
-        super.__init__(line)
-        self.color = None
-        self.zone: Zonetype = Zonetype.NORMAL
-        self.max_drones = 1
-
-    def parser(self):
-        pattern = re.compile(r"(\[.*\]))?$")
-        if not pattern.match(self.line_parse.line):
-            raise ValueError(f"the line {self.line.line_number} is not valid")
+                case "max_drones":
+                    if not self.metadata.set_max_drones(value):
+                        raise ValueError(
+                            f"in line {self.line.line_number} "
+                            f"the value {value} is invalid"
+                        )

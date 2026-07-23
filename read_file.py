@@ -1,13 +1,5 @@
-from enum import Enum, auto
 from collections.abc import Generator
-
-
-class Linetype(Enum):
-    NBR_DRONES = auto()
-    HUB = auto()
-    START_HUB = auto()
-    END_HUB = auto()
-    CONNECTION = auto()
+from enum_type import Linetype
 
 
 class Line:
