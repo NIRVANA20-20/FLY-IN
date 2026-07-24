@@ -1,12 +1,16 @@
 import re
-from metadata import Metadataconnection, Metadatahub
+from metadata import Metadatahub, Metadataconnection
 
 
-token = "max_link_capacity=d"
+token = " color=orang max_drones==8"
 
-m = Metadataconnection(token, 5)
 
-m.set_value_metadata()
+try:
+    m = Metadatahub(token, 1)
+    print(m.color)
+    print(m.max_drones)
+except ValueError as e:
+    print(e)
 
 
 match: list[tuple[str, str]] = re.findall(r"(\w+)=(\w+)", token)

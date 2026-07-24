@@ -1,9 +1,7 @@
 import re
 from typing import tuple
-from read_file import Line
 from abc import abstractmethod, ABC
 from validator import Validator
-from metadata import Metadatahub, Metadataconnection
 from enum_type import Linetype
 
 
