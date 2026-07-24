@@ -1,5 +1,6 @@
-from typing_extensions import override
 from enum_type import Zonetype
+from typing import override
+
 import re
 
 
@@ -38,10 +39,8 @@ class Metadatahub(Metadata):
                     f"data {token} is not valid",
                 )
 
-            print("thes the value of max_drones " + token)
-
     def __set_value_metadata(self):
-        match: list[tuple[str, str]] = re.findall(r"(\w+)=(\w+)", self.line)
+        match: list[tuple[str, str]] = re.findall(r"(\w+)=(?P<value>\S+)", self.line)
         for key, value in match:
             match key:
                 case "zone":

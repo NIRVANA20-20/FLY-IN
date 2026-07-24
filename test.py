@@ -2,15 +2,13 @@ import re
 from metadata import Metadatahub, Metadataconnection
 
 
-token = " color=orang max_drones==8"
+token = " hub: restricted_tunnel1 4 0 [ldsfkjdslf]"
 
+pattern = re.compile(r"^\s(start_hub|hub|end_hub):\s[\S+]+\s(\S+)\s(\S+)") 
 
-try:
-    m = Metadatahub(token, 1)
-    print(m.color)
-    print(m.max_drones)
-except ValueError as e:
-    print(e)
+if pattern.match(token):
+    print("yes")
+
 
 
 match: list[tuple[str, str]] = re.findall(r"(\w+)=(\w+)", token)
