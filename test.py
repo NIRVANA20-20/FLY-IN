@@ -1,23 +1,20 @@
-parser/
-│
-├── parser.py
-├── reader.py
-├── parser_factory.py
-│
-├── parsers/
-│      drone_parser.py
-│      hub_parser.py
-│      connection_parser.py
-│      metadata_parser.py
-│
-├── builder/
-│      maze_builder.py
-│
-├── model/
-│      maze.py
-│      hub.py
-│      connection.py
-│      metadata.py
-│
-└── validator/
-       validator.py
+import re
+from metadata import Metadataconnection, Metadatahub
+
+
+token = "max_link_capacity=d"
+
+m = Metadataconnection(token, 5)
+
+m.set_value_metadata()
+
+
+match: list[tuple[str, str]] = re.findall(r"(\w+)=(\w+)", token)
+
+
+match_dict = dict(match)
+
+
+# print(dict(match))
+
+# ey, value = dict(match)

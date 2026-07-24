@@ -1,44 +1,64 @@
 import re
-from typing import Tuple
+from typing import tuple
 from read_file import Line
 from abc import abstractmethod, ABC
 from validator import Validator
 from metadata import Metadatahub, Metadataconnection
+from enum_type import Linetype
 
 
-class Parser(ABC):
-    def __init__(self, line: Line):
-        self.line = line
-        self.validator = Validator()
+class Line:
 
-    @abstractmethod
-    def parser(self): ...
+    def __init__(self, line: str, line_number: int):
+        self.line_number: int = line_number
+        self.line: str = line
+        self.line_type: Linetype
+        self.__set_type_line()
+
+    def __set_type_line(self):
+
+        if self.line.startswith("nb_drones:"):
+            self.line_type = Linetype.NBR_DRONES
+        elif self.line.startswith("start_hub:"):
+            self.line_type = Linetype.START_HUB
+        elif self.line.startswith("end_hub:"):
+            self.line_type = Linetype.END_HUB
+        elif self.line.startswith("hub:"):
+            self.line_type = Linetype.HUB
+        elif self.line.startswith("connection:"):
+            self.line_type = Linetype.CONNECTION
+        else:
+            raise ValueError(f"the line {self.line_number} is not valid\n")
 
 
-class DroneParser(Parser):
+class NbrdronesParser(Line):
 
-    def __init__(self, line: Line):
-        super.__init__(line)
-        self.parser()
+    def __init__(self, line: str, line_number: int):
+        super().__init__(line, line_number)
+        self.nbr_drones: int
+        self.__pattern = re.compile(r"^(nbr_drones:)\s+(-?\d+)")
 
     def parser(self):
-        if not self.validator.check_if_data_is_valid(self.line_parse.line):
-            raise ValueError(f"the line {self.line.line_number} is not valid")
-        index_start_parse = self.line_parse.line.index(":")
-        self.nbr_drones = int(self.line_parse.line[index_start_parse:])
+        self.__check_data_valid()
+        index_start_parse: int = self.line.index(":")
+        self.nbr_drones = int(self.line[index_start_parse:])
+
+    def __check_data_valid(self):
+        if not self.__pattern.match(self.line):
+            raise ValueError(f"the line {self.line_number} is not valid")
 
 
-class hubparse(Parser):
+class hubparse(Line):
 
-    def __init_(self, line: Line):
-        super.__init__(line)
+    def __init__(self, line: str, line_number: int):
+        super().__init__(line, line_number)
         self.name: str
-        self.coordone: Tuple
+        self.coordone: tuple
         self.metadata: Metadatahub = Metadatahub()
         self.parser()
 
     def parser(self):
-        data = self.line.line
+        data = self.line
         if self.validator.check_if_is_metadata(data):
             index_colon = data.index(":")
             index_left_square_bracket = data.index("[")
@@ -51,44 +71,23 @@ class hubparse(Parser):
             set_index_colon = data.index(":")
             self.__parse_part_one(data[set_index_colon:].strip())
 
-    def __parse_part_one(self, content: str) -> bool:
+    def __parse_part_one(self, content: str) -> None:
         if not self.validator.check_if_data_is_valid(content):
-            raise ValueError(f"the line {self.line.line_number} is not valid")
-        split_data = re.split(r"\s")
+            raise ValueError(f"the line {self.line_number} is not valid")
+        split_data: list[str] = re.split(r"\s", content)
         self.name = split_data[0]
         if not split_data[1].isdigit() and not split_data[2].isdigit():
-            raise ValueError(f"in line {self.line.line_number} has (x,y) not valid")
+            raise ValueError(f"in line {self.line_number} has (x,y) not valid")
         self.coordone = (int(split_data[1]), int(split_data[2]))
 
-    def __parse_part_two(self, content: str) -> bool:
-        for token in content.split():
-            if not self.validator.check_if_metadata_is_valid(token):
-                raise ValueError(
-                    f"the metadata in line {self.line.line_number}"
-                    f" data {token} is not valid"
-                )
-        self.set_value_metadata(content)
+    def __parse_part_two(self, content: str):
+        pass
 
-    def set_value_metadata(self, content: str):
-        for token in content.split():
-            key, value = dict(token)
-            match key:
-                case "zone":
-                    if not self.metadata.set_zone_time(value):
-                        raise ValueError(
-                            f"in line {self.line.line_number} "
-                            f"the value {value} is invalid"
-                        )
-                case "color":
-                    if not self.metadata.set_zone_time(value):
-                        raise ValueError(
-                            f"in line {self.line.line_number}"
-                            f"the value {value} is invalid"
-                        )
 
-                case "max_drones":
-                    if not self.metadata.set_max_drones(value):
-                        raise ValueError(
-                            f"in line {self.line.line_number} "
-                            f"the value {value} is invalid"
-                        )
+class Parser(ABC):
+    def __init__(self, line: Line):
+        self.line = line
+        self.validator = Validator()
+
+    @abstractmethod
+    def parser(self): ...
