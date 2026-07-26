@@ -1,5 +1,5 @@
 from collections.abc import Generator
-from parcer import Line
+from line import Line
 
 
 class ReadFile:
