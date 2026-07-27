@@ -9,7 +9,7 @@ class Zonetype(Enum):
 
 
 class Linetype(Enum):
-    NBR_DRONES = auto()
+    NB_DRONES = auto()
     HUB = auto()
     START_HUB = auto()
     END_HUB = auto()

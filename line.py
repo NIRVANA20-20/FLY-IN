@@ -13,7 +13,7 @@ class Line:
     def __set_type_line(self) -> None:
 
         if self.line.startswith("nb_drones:"):
-            self.line_type = Linetype.NBR_DRONES
+            self.line_type = Linetype.NB_DRONES
         elif self.line.startswith("start_hub:"):
             self.line_type = Linetype.START_HUB
         elif self.line.startswith("end_hub:"):
@@ -24,9 +24,6 @@ class Line:
             self.line_type = Linetype.CONNECTION
         else:
             raise ValueError(f"the line {self.line_number} is not valid\n")
-
-    def check_is_line_valid(self) -> None:
-        pass
 
     def is_have_metadata(self) -> bool:
         pattern = re.compile(r"\[.*\]$")
@@ -40,13 +37,14 @@ class Line:
             index_left_square_bracket = self.line.index("[")
             index_right_square_bracket = self.line.index("]")
             return (
-                self.line[index_colon:index_left_square_bracket]
+                self.line[index_colon + 1:index_left_square_bracket]
                 .strip(),
-                self.line[index_left_square_bracket:index_right_square_bracket]
+                self.line[index_left_square_bracket + 1
+                          : index_right_square_bracket]
                 .strip())
         else:
             set_index_colon = self.line.index(":")
             return (
-                    self.line[set_index_colon:].strip(),
+                    self.line[set_index_colon + 1:].strip(),
                     None)
 
