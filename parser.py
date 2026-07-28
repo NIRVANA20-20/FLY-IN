@@ -1,6 +1,8 @@
 from line import Line
 from enum_type import Linetype
+from read_file import ReadFile
 from hub_parser import Hubparser, Starthubparser, Endhubparser, Nbdrones, Connectionparser
+import sys
 
 
 class Parser:
@@ -21,17 +23,20 @@ class Parser:
                 return Connectionparser(self.line.line, self.line.line_number)
 
 
+class Builder:
+    def __init__(self, file_name: str) -> None:
+        self.read: ReadFile = ReadFile(file_name)
+
+    def build(self) -> None:
+        for line in self.read.read_file():
+            if line:
+                Parser(line).parse_line()
+
 try:
-    test = "end_hub: loop_a 1 0 [color=orange max_drones=2]"
-    test4 = "end_hub: loop_a 1 0 [color=orange max_drones=2]"
-    test2 = "nb_drones: 25"
-    test3 = "connection: final_torture2-final_torture3 [max_link_capacity=5]"
 
-    line = Line(test3, 5)
-    line2 = Line(test4, 8)
+    b = Builder(sys.argv[1])
+    b.build()
 
-    p = Parser(line).parse_line()
-    p = Parser(line2).parse_line()
 except ValueError as e:
     print(e)
 

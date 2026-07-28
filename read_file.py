@@ -10,7 +10,7 @@ class ReadFile:
 
     def read_file(self) -> Generator[Line | None]:
         with open(self.file_name, "r") as file:
-            for line in file.readline():
+            for line in file:
                 line = line.strip()
                 self.line_number += 1
                 if not line or line.startswith("#"):

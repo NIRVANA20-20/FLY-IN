@@ -10,8 +10,12 @@ class Nbdrones(Line, metaclass=Singleton[Line]):
     def __init__(self, line: str, line_number: int) -> None:
         super().__init__(line, line_number)
         self.nb_drones: int
-        self.__pattern = re.compile(r"^(nb_drones:)\s+(-?\d+)$")
+        self.__pattern = re.compile(r"^(nb_drones:)\s+(-?\S+)$")
+        print("walid")
         self.parse()
+
+    def __str__(self) -> str:
+        return f"{self.nb_drones}"
 
     def check_is_valid_data(self) -> None:
         if not self.__pattern.match(self.line):
@@ -42,13 +46,17 @@ class Hubparser (Line):
                 r"^(start_hub|hub|end_hub):\s[\S+]+\s(\S+)\s(\S+)"
                 )
         self.parse()
+        self.__check_if_name_is_valid()
+        Hubparser.check_duplicate(self.name, self.line_number)
+
+    def __str__(self) -> str:
+        return f"{self.name} {self.coordone}"
 
     def check_is_valid_data(self) -> None:
         if not self.__pattern.match(self.line):
             raise ValueError(
                     f"the hub data in line {self.line_number} is not valid"
                     )
-        return None
 
     def parse(self) -> None:
         self.check_is_valid_data()
@@ -70,8 +78,13 @@ class Hubparser (Line):
     def __parse_part_two(self, data: str) -> None:
         self.metadata = Metadatahub(data, self.line_number)
 
+    def __check_if_name_is_valid(self):
+        if "-" or " " in self.name:
+            raise ValueError(f"Zone names can use any valid characters except dashes and spaces line: {self.line_number}")
+
     @classmethod
     def check_duplicate(cls, name: str, line_number: int):
+        print(name)
         if name in cls._instance_name_attr:
             raise ValueError(f"this data is in line {line_number} is duplicate")
         cls._instance_name_attr.append(name)
@@ -92,11 +105,6 @@ class Starthubparser(Hubparser, metaclass=Singleton["Line"]):
     def parse(self) -> None:
         super().parse()
 
-    @classmethod
-    @override
-    def check_duplicate(cls, name: str, line_number: int):
-        super().check_duplicate(name, line_number)
-
 
 class Endhubparser(Hubparser, metaclass=Singleton["Line"]):
 
@@ -114,29 +122,36 @@ class Endhubparser(Hubparser, metaclass=Singleton["Line"]):
     def parse(self) -> None:
         super().parse()
 
-    @classmethod
-    @override
-    def check_duplicate(cls, name: str, line_number: int):
-        super().check_duplicate(name, line_number)
-
 
 class Connectionparser(Line):
 
+    _group_connection: list[tuple[str, str]] = []
+
     def __init__(self, line: str, line_number: int) -> None:
         super().__init__(line, line_number)
-        self.zone_connected: dict[str, str] = {}
+        self.source_name: str
+        self.destination_name: str
         self.metadata: Metadata
         self.__pattern = re.compile(
                 r"^connection:\s+(?P<from>\S+)-(?P<to>\S+)"
                 )
         self.parse()
+        self.check_valid_connection()
 
     def check_is_valid_data(self) -> None:
         if not self.__pattern.match(self.line):
             raise ValueError(
                     f"the connection data in line {self.line_number} is not valid"
                     )
-        return None
+
+    def check_valid_connection(self):
+        if self.destination_name == self.source_name:
+            raise ValueError(f"the connection in line {self.line_number} not valid")
+        else:
+            group: tuple[str, str] = (self.source_name, self.destination_name)
+            if group in Connectionparser._group_connection:
+                raise ValueError(f"connection is duplicate is line {self.line_number}")
+            Connectionparser._group_connection.append(group)
 
     def parse(self) -> None:
         self.check_is_valid_data()
@@ -151,8 +166,8 @@ class Connectionparser(Line):
             raise ValueError(
                     f"the connection in line {self.line_number} is not valid"
                     )
-        self.zone_connected["zone1"] = split_data[0]
-        self.zone_connected["zone2"] = split_data[1]
+        self.source_name = split_data[0]
+        self.destination_name = split_data[1]
 
     def __parse_part_two(self, data: str) -> None:
         self.metadata = Metadataconnection(data, self.line_number)

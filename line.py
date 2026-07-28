@@ -34,8 +34,8 @@ class Line:
     def divide_data_into_pieces(self):
         if self.is_have_metadata():
             index_colon = self.line.index(":")
-            index_left_square_bracket = self.line.index("[")
-            index_right_square_bracket = self.line.index("]")
+            index_right_square_bracket = self.line.rindex("]")
+            index_left_square_bracket = self.line.rindex("[")
             return (
                 self.line[index_colon + 1:index_left_square_bracket]
                 .strip(),
