@@ -1,42 +1,84 @@
+from hop_object import EndHub, StartHub
 from line import Line
 from enum_type import Linetype
 from read_file import ReadFile
+from typing import cast
 from hub_parser import Hubparser, Starthubparser, Endhubparser, Nbdrones, Connectionparser
+from hop_object import StartHub, EndHub, Hub
 import sys
 
+type ParsedLine = (
+    Nbdrones
+    | Hub
+    | StartHub
+    | EndHub
+    | Connectionparser
+)
 
-class Parser:
-    def __init__(self, line: Line) -> None:
+
+class LineFactory:
+    def __init__(self, line: Line):
         self.line: Line = line
 
-    def parse_line(self) -> Line | None:
+    def parse_line(self) -> ParsedLine:
         match self.line.line_type:
             case Linetype.NB_DRONES:
                 return Nbdrones(self.line.line, self.line.line_number)
             case Linetype.HUB:
-                return Hubparser(self.line.line, self.line.line_number)
+                return Hubparser(self.line.line, self.line.line_number).parse()
             case Linetype.START_HUB:
-                return Starthubparser(self.line.line, self.line.line_number)
+                return Starthubparser(self.line.line, self.line.line_number).parse()
             case Linetype.END_HUB:
-                return Endhubparser(self.line.line, self.line.line_number)
+                return Endhubparser(self.line.line, self.line.line_number).parse()
             case Linetype.CONNECTION:
                 return Connectionparser(self.line.line, self.line.line_number)
 
 
-class Builder:
+class Parser:
     def __init__(self, file_name: str) -> None:
         self.read: ReadFile = ReadFile(file_name)
+        self.nbdrones: int = 0
+        self.starthub: StartHub
+        self.endhub: EndHub
+        self.hub: dict[str, Hub]
 
-    def build(self) -> None:
-        for line in self.read.read_file():
-            if line:
-                Parser(line).parse_line()
+    def read_and_parse(self) -> None:
+        for parse_line in self.read.read_file():
+            if parse_line:
+                match parse_line.line_type:
+                    case Linetype.NB_DRONES:
+                        self.__set_nb_drones(
+                                cast(Nbdrones, LineFactory(parse_line).parse_line()))
+                    case Linetype.HUB:
+                        self.__set_hub(
+                                cast(Hub, LineFactory(parse_line).parse_line()))
+                    case Linetype.START_HUB:
+                        self.__set_start_hub(
+                                cast(StartHub, LineFactory(parse_line).parse_line()))
+                    case Linetype.END_HUB:
+                        self.__set_end_hub(
+                                cast(EndHub, LineFactory(parse_line).parse_line()))
+                    case Linetype.CONNECTION:
+                        self.__set_connection(
+                                cast(Connectionparser, LineFactory(parse_line).parse_line()))
 
-try:
+    def __set_nb_drones(self, nbdrones: Nbdrones) -> None:
+        self.nbdrones = nbdrones.nb_drones
 
-    b = Builder(sys.argv[1])
-    b.build()
+    def __set_start_hub(self, starthub: StartHub) -> None:
+        self.starthub = starthub
 
-except ValueError as e:
-    print(e)
+    def __set_end_hub(self, endhub: EndHub) -> None:
+        self.endhub = endhub
+
+    def __set_hub(self, hub: Hub) -> None:
+        self.hub[hub.name] = hub
+
+    def __set_connection(self, connection: Connectionparser)->None:
+        pass
+
+
+
+
+
 

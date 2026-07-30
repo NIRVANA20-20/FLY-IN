@@ -1,21 +1,18 @@
 import re
-from typing import override
+from typing import override, cast
 from line import Line
 from metaclass import Singleton
 from metadata import Metadata, Metadatahub, Metadataconnection
+from hop_object import Hub, StartHub, EndHub
 
 
-class Nbdrones(Line, metaclass=Singleton[Line]):
+class Nbdrones(Line, metaclass=Singleton["Nbdrones"]):
 
     def __init__(self, line: str, line_number: int) -> None:
         super().__init__(line, line_number)
         self.nb_drones: int
         self.__pattern = re.compile(r"^(nb_drones:)\s+(-?\S+)$")
-        print("walid")
         self.parse()
-
-    def __str__(self) -> str:
-        return f"{self.nb_drones}"
 
     def check_is_valid_data(self) -> None:
         if not self.__pattern.match(self.line):
@@ -39,18 +36,10 @@ class Hubparser (Line):
 
     def __init__(self, line: str, line_number: int) -> None:
         super().__init__(line, line_number)
-        self.name: str
-        self.coordone: tuple[int, int]
-        self.metadata: Metadata
+        self.hub: Hub
         self.__pattern = re.compile(
                 r"^(start_hub|hub|end_hub):\s[\S+]+\s(\S+)\s(\S+)"
                 )
-        self.parse()
-        self.__check_if_name_is_valid()
-        Hubparser.check_duplicate(self.name, self.line_number)
-
-    def __str__(self) -> str:
-        return f"{self.name} {self.coordone}"
 
     def check_is_valid_data(self) -> None:
         if not self.__pattern.match(self.line):
@@ -58,28 +47,31 @@ class Hubparser (Line):
                     f"the hub data in line {self.line_number} is not valid"
                     )
 
-    def parse(self) -> None:
+    def parse(self) -> Hub:
         self.check_is_valid_data()
         line_part_data, line_part_metadata = self.divide_data_into_pieces()
         self.__parse_part_one(line_part_data)
         if line_part_metadata:
             self.__parse_part_two(line_part_metadata)
+        self.__check_if_name_is_valid()
+        Hubparser.check_duplicate(self.hub.name, self.line_number)
+        return self.hub
 
     def __parse_part_one(self, data: str) -> None:
         pattern = re.compile(r"[\S+]+\s(\S+)\s(\S+)$")
         if not pattern.match(data):
             raise ValueError(f"the base data in line {self.line_number} is not valid")
         split_data: list[str] = re.split(r"\s", data)
-        self.name = split_data[0]
+        self.hub.name = split_data[0]
         if not split_data[1].isdigit() and not split_data[2].isdigit():
             raise ValueError(f"in line {self.line_number} has (x,y) not valid")
-        self.coordone = (int(split_data[1]), int(split_data[2]))
+        self.hub.coordone = (int(split_data[1]), int(split_data[2]))
 
     def __parse_part_two(self, data: str) -> None:
-        self.metadata = Metadatahub(data, self.line_number)
+        self.hub.metadata = Metadatahub(data, self.line_number)
 
     def __check_if_name_is_valid(self):
-        if "-" or " " in self.name:
+        if "-" or " " in self.hub.name:
             raise ValueError(f"Zone names can use any valid characters except dashes and spaces line: {self.line_number}")
 
     @classmethod
@@ -90,37 +82,30 @@ class Hubparser (Line):
         cls._instance_name_attr.append(name)
 
 
-class Starthubparser(Hubparser, metaclass=Singleton["Line"]):
+class Starthubparser(Hubparser, metaclass=Singleton["Starthubparser"]):
 
     _instance_name_attr: list[str] = []
 
     def __init__(self, line: str, line_number: int) -> None:
         super().__init__(line, line_number)
-        self.name: str
-        self.coordone: tuple[int, int]
-        self.metadata: Metadata
-        self.parse()
+        self.starthub: StartHub
 
     @override
-    def parse(self) -> None:
-        super().parse()
+    def parse(self) -> StartHub:
+        return cast(StartHub, super().parse())
 
 
-class Endhubparser(Hubparser, metaclass=Singleton["Line"]):
+class Endhubparser(Hubparser, metaclass=Singleton["Endhubparser"]):
 
     _instance_name_attr: list[str] = []
 
     def __init__(self, line: str, line_number: int) -> None:
         super().__init__(line, line_number)
-        self.name: str
-        self.coordone: tuple[int, int]
-        self.metadata: Metadata
-        self.parse()
-        Endhubparser.check_duplicate(self.name, self.line_number)
+        self.endhub: EndHub
 
     @override
-    def parse(self) -> None:
-        super().parse()
+    def parse(self) -> EndHub:
+        return cast(EndHub, super().parse())
 
 
 class Connectionparser(Line):
