@@ -1,4 +1,5 @@
-from typing import override, TypeVar, Generic, cast
+from typing import TypeVar, Generic, cast
+from typing_extensions import override
 
 T = TypeVar("T")
 
@@ -9,6 +10,7 @@ class Singleton(type, Generic[T]):
 
     @override
     def __call__(cls, *args: object) -> T:
+
         if cls._instance is None:
             cls._instance = super().__call__(*args)
         else:

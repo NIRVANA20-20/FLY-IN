@@ -37,14 +37,11 @@ class Line:
             index_right_square_bracket = self.line.rindex("]")
             index_left_square_bracket = self.line.rindex("[")
             return (
-                self.line[index_colon + 1:index_left_square_bracket]
-                .strip(),
-                self.line[index_left_square_bracket + 1
-                          : index_right_square_bracket]
-                .strip())
+                self.line[index_colon + 1 : index_left_square_bracket].strip(),
+                self.line[
+                    index_left_square_bracket + 1 : index_right_square_bracket
+                ].strip(),
+            )
         else:
             set_index_colon = self.line.index(":")
-            return (
-                    self.line[set_index_colon + 1:].strip(),
-                    None)
-
+            return (self.line[set_index_colon + 1 :].strip(), None)

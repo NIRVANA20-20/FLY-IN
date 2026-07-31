@@ -1,5 +1,5 @@
 from enum_type import Zonetype
-from typing import override
+from typing_extensions import override
 import re
 
 
@@ -22,9 +22,7 @@ class Metadatahub(Metadata):
         self.zone: Zonetype = Zonetype.NORMAL
         self.color: str = "White"
         self.max_drones: int = 1
-        self.__pattern = re.compile(
-                r"^(?P<key>zone|color|max_drones)=(?P<value>\S+)$"
-                )
+        self.__pattern = re.compile(r"^(?P<key>zone|color|max_drones)=(?P<value>\S+)$")
         self.__parser()
 
     def __parser(self) -> None:
@@ -41,8 +39,7 @@ class Metadatahub(Metadata):
                 )
 
     def __set_value_metadata(self):
-        match: list[tuple[str, str]] = re.findall(r"(\w+)=(?P<value>\S+)",
-                                                  self.line)
+        match: list[tuple[str, str]] = re.findall(r"(\w+)=(?P<value>\S+)", self.line)
         for key, value in match:
             match key:
                 case "zone":
@@ -90,9 +87,7 @@ class Metadataconnection(Metadata):
     def __init__(self, line: str, line_number: int) -> None:
         super().__init__(line, line_number)
         self.max_link_capacity: int = 1
-        self.__pattern = re.compile(
-                r"^(?P<key>max_link_capacity)=(?P<value>\S+)$"
-                )
+        self.__pattern = re.compile(r"^(?P<key>max_link_capacity)=(?P<value>\S+)$")
         self.__parcer()
 
     def __parcer(self):
@@ -102,15 +97,11 @@ class Metadataconnection(Metadata):
     @override
     def check_is_valid_data(self) -> None:
         if not self.__pattern.match(self.line):
-            raise ValueError(
-                    f"the metadata in line {self.line_number} is not valid"
-                    )
+            raise ValueError(f"the metadata in line {self.line_number} is not valid")
         return None
 
     def __set_value_metadata(self):
         match: list[tuple[str, str]] = re.findall(r"(\w+)=(\d+)", self.line)
         if not match:
-            raise ValueError(
-                    f"the metadata value in line {self.line_number} ot valid"
-                    )
+            raise ValueError(f"the metadata value in line {self.line_number} ot valid")
         self.max_link_capacity = int(match[0][1])
