@@ -1,10 +1,9 @@
 import re
-from typing import cast
-from typing_extensions import override
+from typing import cast, override
 from line import Line
 from metaclass import Singleton
 from metadata import Metadata, Metadatahub, Metadataconnection
-from hop_object import Hub, StartHub, EndHub
+from hup_object import Hub, StartHub, EndHub
 
 
 class Nbdrones(Line, metaclass=Singleton["Nbdrones"]):
@@ -35,7 +34,7 @@ class Hubparser(Line):
 
     def __init__(self, line: str, line_number: int) -> None:
         super().__init__(line, line_number)
-        self.hub: Hub
+        self.hub: Hub = Hub()
         self.__pattern = re.compile(r"^(start_hub|hub|end_hub):\s[\S+]+\s(\S+)\s(\S+)")
 
     def check_is_valid_data(self) -> None:
@@ -55,18 +54,18 @@ class Hubparser(Line):
         if not pattern.match(data):
             raise ValueError(f"the base data in line {self.line_number} is not valid")
         split_data: list[str] = re.split(r"\s", data)
-        self.hub.name = split_data[0]
+        self.hub.set_name_hub(split_data[0])
         Hubparser.check_duplicate(self.hub.name, self.line_number)
         if not split_data[1].isdigit() and not split_data[2].isdigit():
             raise ValueError(f"in line {self.line_number} has (x,y) not valid")
-        self.hub.coordone = (int(split_data[1]), int(split_data[2]))
+        self.hub.set_coordone( (int(split_data[1]), int(split_data[2])))
         self.__check_if_name_is_valid()
 
     def __parse_part_two(self, data: str) -> None:
-        self.hub.metadata = Metadatahub(data, self.line_number)
+        self.hub.set_metadata(Metadatahub(data, self.line_number))
 
     def __check_if_name_is_valid(self):
-        if "-" or " " in self.hub.name:
+        if '-' in self.hub.name:
             raise ValueError(
                 f"Zone names can use any valid characters except dashes and spaces line: {self.line_number}"
             )
@@ -85,7 +84,7 @@ class Starthubparser(Hubparser, metaclass=Singleton["Starthubparser"]):
 
     def __init__(self, line: str, line_number: int) -> None:
         super().__init__(line, line_number)
-        self.starthub: StartHub
+        self.starthub: StartHub = StartHub()
 
     @override
     def parse(self) -> StartHub:
@@ -98,7 +97,7 @@ class Endhubparser(Hubparser, metaclass=Singleton["Endhubparser"]):
 
     def __init__(self, line: str, line_number: int) -> None:
         super().__init__(line, line_number)
-        self.endhub: EndHub
+        self.endhub: EndHub = EndHub()
 
     @override
     def parse(self) -> EndHub:
@@ -111,9 +110,10 @@ class Connectionparser(Line):
 
     def __init__(self, line: str, line_number: int) -> None:
         super().__init__(line, line_number)
+        self.name: str
         self.source_name: str
         self.destination_name: str
-        self.metadata: Metadata
+        self.metadata: Metadata | None = None
         self.__pattern = re.compile(r"^connection:\s+(?P<from>\S+)-(?P<to>\S+)")
         self.parse()
         self.check_valid_connection()
@@ -123,6 +123,10 @@ class Connectionparser(Line):
             raise ValueError(
                 f"the connection data in line {self.line_number} is not valid"
             )
+
+    def __str__(self):
+        return (f"name {self.name} source {self.source_name} destination_name {self.destination_name} metadata {self.metadata}")
+
 
     def check_valid_connection(self):
         if self.destination_name == self.source_name:
@@ -144,6 +148,7 @@ class Connectionparser(Line):
         split_data: list[str] = re.split(r"-", data)
         if len(split_data) != 2:
             raise ValueError(f"the connection in line {self.line_number} is not valid")
+        self.name = data
         self.source_name = split_data[0]
         self.destination_name = split_data[1]
 

@@ -1,4 +1,4 @@
-from hop_object import EndHub, StartHub, Hub
+from hup_object import EndHub, StartHub, Hub
 from line import Line
 from enum_type import Linetype
 from read_file import ReadFile
@@ -10,6 +10,7 @@ from hub_parser import (
     Nbdrones,
     Connectionparser,
 )
+
 from typing import TypeAlias
 
 ParsedLine: TypeAlias = Nbdrones | Hub | StartHub | EndHub | Connectionparser
@@ -37,9 +38,10 @@ class Parser:
     def __init__(self, file_name: str) -> None:
         self.read: ReadFile = ReadFile(file_name)
         self.nbdrones: int = 0
-        self.starthub: StartHub
-        self.endhub: EndHub
-        self.hub: dict[str, Hub]
+        self.starthub: StartHub | None = None
+        self.endhub: EndHub | None = None
+        self.dict_hub: dict[str, Hub] = {}
+        self.connection: dict[str, Connectionparser] = {}
 
     def read_and_parse(self) -> None:
         for parse_line in self.read.read_file():
@@ -74,7 +76,11 @@ class Parser:
         self.endhub = endhub
 
     def __set_hub(self, hub: Hub) -> None:
-        self.hub[hub.name] = hub
+        self.dict_hub[hub.name] = hub
 
     def __set_connection(self, connection: Connectionparser) -> None:
-        pass
+        self.connection[connection.name] = connection
+
+
+
+

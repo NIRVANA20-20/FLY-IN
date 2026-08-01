@@ -1,5 +1,4 @@
-from typing import TypeVar, Generic, cast
-from typing_extensions import override
+from typing import TypeVar, Generic, cast, override
 
 T = TypeVar("T")
 

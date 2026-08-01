@@ -1,5 +1,5 @@
 from enum_type import Zonetype
-from typing_extensions import override
+from typing import override
 import re
 
 
@@ -14,7 +14,6 @@ class Metadata:
             raise ValueError(f"the line {self.line_number} is not valid")
         return None
 
-
 class Metadatahub(Metadata):
 
     def __init__(self, line: str, line_number: int) -> None:
@@ -24,6 +23,9 @@ class Metadatahub(Metadata):
         self.max_drones: int = 1
         self.__pattern = re.compile(r"^(?P<key>zone|color|max_drones)=(?P<value>\S+)$")
         self.__parser()
+
+    def __str__(self):
+        return (f"zone type {self.zone} color {self.color} max_drones {self.max_drones}")
 
     def __parser(self) -> None:
         self.check_is_valid_data()
@@ -89,6 +91,9 @@ class Metadataconnection(Metadata):
         self.max_link_capacity: int = 1
         self.__pattern = re.compile(r"^(?P<key>max_link_capacity)=(?P<value>\S+)$")
         self.__parcer()
+
+    def __str__(self):
+        return (f"max capacity  {self.max_link_capacity}")
 
     def __parcer(self):
         self.check_is_valid_data()
