@@ -80,7 +80,3 @@ class Parser:
 
     def __set_connection(self, connection: Connectionparser) -> None:
         self.connection[connection.name] = connection
-
-
-
-

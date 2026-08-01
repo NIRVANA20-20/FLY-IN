@@ -4,19 +4,14 @@ import re
 
 
 class Metadata:
-    def __init__(self, line: str, line_number: int) -> None:
-        self.line: str = line
+    def __init__(self, line: str | None, line_number: int) -> None:
+        self.line: str | None = line
         self.line_number: int = line_number
-        self.__pattern = re.compile(r"\[.*\]$")
 
-    def check_is_valid_data(self) -> None:
-        if not self.__pattern.match(self.line):
-            raise ValueError(f"the line {self.line_number} is not valid")
-        return None
 
 class Metadatahub(Metadata):
 
-    def __init__(self, line: str, line_number: int) -> None:
+    def __init__(self, line: str | None, line_number: int) -> None:
         super().__init__(line, line_number)
         self.zone: Zonetype = Zonetype.NORMAL
         self.color: str = "White"
@@ -24,24 +19,25 @@ class Metadatahub(Metadata):
         self.__pattern = re.compile(r"^(?P<key>zone|color|max_drones)=(?P<value>\S+)$")
         self.__parser()
 
+    @override
     def __str__(self):
-        return (f"zone type {self.zone} color {self.color} max_drones {self.max_drones}")
+        return f"zone type {self.zone} color {self.color} max_drones {self.max_drones}"
 
     def __parser(self) -> None:
-        self.check_is_valid_data()
-        self.__set_value_metadata()
+        if self.line is not None:
+            self.check_is_valid_data(self.line)
+            self.__set_value_metadata(self.line)
 
-    @override
-    def check_is_valid_data(self) -> None:
-        for token in self.line.split():
+    def check_is_valid_data(self, line: str) -> None:
+        for token in line.split():
             if not self.__pattern.match(token):
                 raise ValueError(
                     f"the metadata in line {self.line_number}",
                     f"data {token} is not valid",
                 )
 
-    def __set_value_metadata(self):
-        match: list[tuple[str, str]] = re.findall(r"(\w+)=(?P<value>\S+)", self.line)
+    def __set_value_metadata(self, line: str):
+        match: list[tuple[str, str]] = re.findall(r"(\w+)=(?P<value>\S+)", line)
         for key, value in match:
             match key:
                 case "zone":
@@ -86,27 +82,26 @@ class Metadatahub(Metadata):
 
 
 class Metadataconnection(Metadata):
-    def __init__(self, line: str, line_number: int) -> None:
+    def __init__(self, line: str | None, line_number: int) -> None:
         super().__init__(line, line_number)
         self.max_link_capacity: int = 1
         self.__pattern = re.compile(r"^(?P<key>max_link_capacity)=(?P<value>\S+)$")
         self.__parcer()
 
     def __str__(self):
-        return (f"max capacity  {self.max_link_capacity}")
+        return f"max capacity  {self.max_link_capacity}"
 
     def __parcer(self):
-        self.check_is_valid_data()
-        self.__set_value_metadata()
+        if self.line is not None:
+            self.check_is_valid_data(self.line)
+            self.__set_value_metadata(self.line)
 
-    @override
-    def check_is_valid_data(self) -> None:
-        if not self.__pattern.match(self.line):
+    def check_is_valid_data(self, line: str) -> None:
+        if not self.__pattern.match(line):
             raise ValueError(f"the metadata in line {self.line_number} is not valid")
-        return None
 
-    def __set_value_metadata(self):
-        match: list[tuple[str, str]] = re.findall(r"(\w+)=(\d+)", self.line)
+    def __set_value_metadata(self, line: str):
+        match: list[tuple[str, str]] = re.findall(r"(\w+)=(\d+)", line)
         if not match:
             raise ValueError(f"the metadata value in line {self.line_number} ot valid")
         self.max_link_capacity = int(match[0][1])

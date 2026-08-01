@@ -1,12 +1,17 @@
+from typing import override
+
 from metadata import Metadatahub
-import metadata
 
 
 class Hub:
     def __init__(self):
         self.name: str
         self.coordone: tuple[int, int]
-        self.metadata: Metadatahub | None = None
+        self.metadata: Metadatahub
+
+    @override
+    def __str__(self) -> str:
+        return f"{self.name}, {self.metadata}"
 
     def set_name_hub(self, name: str) -> None:
         self.name = name
@@ -24,4 +29,3 @@ class StartHub(Hub):
 
 class EndHub(Hub):
     pass
-

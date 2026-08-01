@@ -2,7 +2,7 @@ import re
 from typing import cast, override
 from line import Line
 from metaclass import Singleton
-from metadata import Metadata, Metadatahub, Metadataconnection
+from metadata import Metadatahub, Metadataconnection
 from hup_object import Hub, StartHub, EndHub
 
 
@@ -45,8 +45,7 @@ class Hubparser(Line):
         self.check_is_valid_data()
         line_part_data, line_part_metadata = self.divide_data_into_pieces()
         self.__parse_part_one(line_part_data)
-        if line_part_metadata:
-            self.__parse_part_two(line_part_metadata)
+        self.__parse_part_two(line_part_metadata)
         return self.hub
 
     def __parse_part_one(self, data: str) -> None:
@@ -58,14 +57,14 @@ class Hubparser(Line):
         Hubparser.check_duplicate(self.hub.name, self.line_number)
         if not split_data[1].isdigit() and not split_data[2].isdigit():
             raise ValueError(f"in line {self.line_number} has (x,y) not valid")
-        self.hub.set_coordone( (int(split_data[1]), int(split_data[2])))
+        self.hub.set_coordone((int(split_data[1]), int(split_data[2])))
         self.__check_if_name_is_valid()
 
-    def __parse_part_two(self, data: str) -> None:
+    def __parse_part_two(self, data: str | None) -> None:
         self.hub.set_metadata(Metadatahub(data, self.line_number))
 
     def __check_if_name_is_valid(self):
-        if '-' in self.hub.name:
+        if "-" in self.hub.name:
             raise ValueError(
                 f"Zone names can use any valid characters except dashes and spaces line: {self.line_number}"
             )
@@ -113,7 +112,7 @@ class Connectionparser(Line):
         self.name: str
         self.source_name: str
         self.destination_name: str
-        self.metadata: Metadata | None = None
+        self.metadata: Metadataconnection | None = None
         self.__pattern = re.compile(r"^connection:\s+(?P<from>\S+)-(?P<to>\S+)")
         self.parse()
         self.check_valid_connection()
@@ -124,25 +123,32 @@ class Connectionparser(Line):
                 f"the connection data in line {self.line_number} is not valid"
             )
 
+    @override
     def __str__(self):
-        return (f"name {self.name} source {self.source_name} destination_name {self.destination_name} metadata {self.metadata}")
-
+        return (
+            f"name {self.name} source {self.source_name}"
+            f" destination_name {self.destination_name}"
+            f" metadata {self.metadata}"
+        )
 
     def check_valid_connection(self):
         if self.destination_name == self.source_name:
-            raise ValueError(f"the connection in line {self.line_number} not valid")
+            raise ValueError(
+                "the connection in line " + f"{self.line_number} not valid"
+            )
         else:
             group: tuple[str, str] = (self.source_name, self.destination_name)
             if group in Connectionparser._group_connection:
-                raise ValueError(f"connection is duplicate is line {self.line_number}")
+                raise ValueError(
+                    "connection is duplicate is line " + f"{self.line_number}"
+                )
             Connectionparser._group_connection.append(group)
 
     def parse(self) -> None:
         self.check_is_valid_data()
         line_part_data, line_part_metadata = self.divide_data_into_pieces()
         self.__parse_part_one(line_part_data)
-        if line_part_metadata:
-            self.__parse_part_two(line_part_metadata)
+        self.__parse_part_two(line_part_metadata)
 
     def __parse_part_one(self, data: str) -> None:
         split_data: list[str] = re.split(r"-", data)
@@ -152,5 +158,5 @@ class Connectionparser(Line):
         self.source_name = split_data[0]
         self.destination_name = split_data[1]
 
-    def __parse_part_two(self, data: str) -> None:
+    def __parse_part_two(self, data: str | None) -> None:
         self.metadata = Metadataconnection(data, self.line_number)

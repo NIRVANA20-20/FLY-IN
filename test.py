@@ -3,6 +3,8 @@ import sys
 
 from parser import Parser
 
+from dijkstra 
+
 
 p = Parser(sys.argv[1])
 

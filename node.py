@@ -1,4 +1,3 @@
-
 from enum_type import Zonetype
 from typing import TypeAlias
 from parser import Parser
@@ -29,38 +28,6 @@ class Node:
     def __is_zone_full(self) -> bool:
         return len(self.current_drones) == self.max_drones
 
+
 class Gread:
     pass
-
-
-AdjacencyList: TypeAlias = dict[Node, dict[str, Node]]
-
-
-class Graph:
-    def __init__(self, parser: Parser) -> None:
-        self.parser: Parser = parser
-        self.start: Node
-        self.end: Node
-        self.nb_drones: int
-        self.adjacency_list: AdjacencyList
-
-    def __set_attr(self) -> None:
-        pass
-
-    def __set_start(self) -> None:
-        pass
-
-    def __set_end(self) -> None:
-        pass
-
-    def __set_nb_drones(self) -> None:
-        pass
-
-    def __set_adjacency_list(self) -> None:
-        pass
-
-    def __creat_node(self) -> None:
-        pass
-        
-
-        
