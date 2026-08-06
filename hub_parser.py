@@ -1,5 +1,6 @@
 import re
-from typing import cast, override
+from typing import cast
+from typing_extensions import override
 from line import Line
 from metaclass import Singleton
 from metadata import Metadatahub, Metadataconnection
@@ -112,7 +113,7 @@ class Connectionparser(Line):
         self.name: str
         self.source_name: str
         self.destination_name: str
-        self.metadata: Metadataconnection | None = None
+        self.max_link_capacity: int = 1
         self.__pattern = re.compile(r"^connection:\s+(?P<from>\S+)-(?P<to>\S+)")
         self.parse()
         self.check_valid_connection()
@@ -128,7 +129,7 @@ class Connectionparser(Line):
         return (
             f"name {self.name} source {self.source_name}"
             f" destination_name {self.destination_name}"
-            f" metadata {self.metadata}"
+            f" metadata {self.max_link_capacity}"
         )
 
     def check_valid_connection(self):
@@ -159,4 +160,5 @@ class Connectionparser(Line):
         self.destination_name = split_data[1]
 
     def __parse_part_two(self, data: str | None) -> None:
-        self.metadata = Metadataconnection(data, self.line_number)
+        metadata: Metadataconnection = Metadataconnection(data, self.line_number)
+        self.max_link_capacity = metadata.max_link_capacity

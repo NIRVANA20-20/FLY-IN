@@ -1,5 +1,6 @@
+from typing_extensions import override
+
 from enum_type import Zonetype
-from typing import override
 import re
 
 

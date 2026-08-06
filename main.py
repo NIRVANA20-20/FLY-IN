@@ -1,4 +1,3 @@
-from sqlite3 import paramstyle
 import sys
 from parser import Parser
 from graph import Graph
@@ -20,6 +19,7 @@ if __name__ == "__main__":
             print(node, end=" => ")
             for item in nodes_chain:
                 print(item, end=" | ")
+            print()
     except ValueError as e:
         print(e)
 

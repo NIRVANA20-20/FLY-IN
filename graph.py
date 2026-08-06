@@ -1,14 +1,15 @@
 from dataclasses import dataclass
+from typing_extensions import override
 from hup_object import EndHub, Hub, StartHub
 from parser import Parser
 from enum_type import Zonetype
-from typing import TypeAlias, Self, cast, override
+from typing import TypeAlias, Self, cast
 
 
 class Node:
 
     def __init__(
-        self, *, name: str, typezone: Zonetype, max_drones: int, color: str
+        self, *, name: str, typezone: Zonetype, max_drones: int, color: str, id: int
     ) -> None:
         self.name: str = name
         self.typezone: Zonetype = typezone
@@ -16,6 +17,22 @@ class Node:
         self.color: str
         self.cost: float
         self.current_drones: int = 0
+        self.id: int = 0
+
+    @override
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, Node) and self.id == other.id
+
+    def get_cost_zone(self) -> None:
+        match self.typezone:
+            case Zonetype.NORMAL:
+                self.cost = 1
+            case Zonetype.RESTRICTED:
+                self.cost = 2
+            case Zonetype.PRIORITY:
+                self.cost = 1
+            case Zonetype.BLOCKED:
+                self.cost = float("inf")
 
     @override
     def __str__(self) -> str:
@@ -56,6 +73,7 @@ class Graph:
             self.end: Node
             self.adjacency_list: AdjacencyList = AdjacencyList()
             self.nb_drones: int
+            self.id_node: int = 0
 
         def set_start(self) -> Self:
             start_hub: StartHub = cast(StartHub, self.parser.starthub)
@@ -81,7 +99,7 @@ class Graph:
                 edge = Edge(
                     zone_one=zone_one,
                     zone_two=zone_two,
-                    max_link_capacity=connection.metadata.max_link_capacity,
+                    max_link_capacity=connection.max_link_capacity,
                 )
                 self.adjacency_list.setdefault(zone_one, []).append(
                     NodeChain(zone_two, edge)
@@ -103,12 +121,13 @@ class Graph:
             return self.__create_node(self.parser.dict_hub[hub_name])
 
         def __create_node(self, hub: Hub) -> Node:
-
+            self.id_node += 1
             return Node(
                 name=hub.name,
                 typezone=hub.metadata.zone,
                 max_drones=hub.metadata.max_drones,
                 color=hub.metadata.color,
+                id=self.id_node,
             )
 
         def build(self) -> "Graph":
