@@ -35,8 +35,13 @@ class Djkstra:
                 pass
             for nodes_chain in self.graph.adjacency_list[current_node]:
                 if (
-                    nodes_chain.node in nodes_visited
+                    nodes_chain.node.typezone == Zonetype.BLOCKED
                     or nodes_chain.node == remved_node
-                    or current_node.typezone == Zonetype.BLOCKED
-                    or current_node.max_drones == 0
+                    or nodes_chain.node.max_drones == 0
                 ):
+                    continue
+                sum_cost: float = cost_node + nodes_chain.node.cost
+                if sum_cost < nodes_cost[nodes_chain.node]:
+                    nodes_cost[nodes_chain.node] = sum_cost
+                    heapq.heappush(queue, (sum_cost, nodes_chain.node))
+        return None

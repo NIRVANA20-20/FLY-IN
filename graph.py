@@ -18,12 +18,13 @@ class Node:
         self.cost: float
         self.current_drones: int = 0
         self.id: int = 0
+        self.__get_cost_zone()
 
     @override
     def __eq__(self, other: object) -> bool:
         return isinstance(other, Node) and self.id == other.id
 
-    def get_cost_zone(self) -> None:
+    def __get_cost_zone(self) -> None:
         match self.typezone:
             case Zonetype.NORMAL:
                 self.cost = 1
