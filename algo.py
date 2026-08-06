@@ -2,6 +2,8 @@ from graph import Graph, Node
 from enum_type import Zonetype
 import heapq
 
+from main import nodes_chain
+
 
 class Djkstra:
 
@@ -31,3 +33,10 @@ class Djkstra:
             nodes_visited.append(current_node)
             if current_node == self.graph.end:
                 pass
+            for nodes_chain in self.graph.adjacency_list[current_node]:
+                if (
+                    nodes_chain.node in nodes_visited
+                    or nodes_chain.node == remved_node
+                    or current_node.typezone == Zonetype.BLOCKED
+                    or current_node.max_drones == 0
+                ):
