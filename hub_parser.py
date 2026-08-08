@@ -67,12 +67,12 @@ class Hubparser(Line):
     def __check_if_name_is_valid(self):
         if "-" in self.hub.name:
             raise ValueError(
-                f"Zone names can use any valid characters except dashes and spaces line: {self.line_number}"
+                "Zone names can use any valid characters except dashes and ",
+                f"spaces line: {self.line_number}",
             )
 
     @classmethod
     def check_duplicate(cls, name: str, line_number: int):
-        print(name)
         if name in cls._instance_name_attr:
             raise ValueError(f"this data is in line {line_number} is duplicate")
         cls._instance_name_attr.append(name)
@@ -154,7 +154,9 @@ class Connectionparser(Line):
     def __parse_part_one(self, data: str) -> None:
         split_data: list[str] = re.split(r"-", data)
         if len(split_data) != 2:
-            raise ValueError(f"the connection in line {self.line_number} is not valid")
+            raise ValueError(
+                "the connection in line" + f"{self.line_number} is not valid"
+            )
         self.name = data
         self.source_name = split_data[0]
         self.destination_name = split_data[1]

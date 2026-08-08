@@ -1,6 +1,8 @@
 import sys
 from parser import Parser
 from graph import Graph
+from algo import Djkstra
+from path import Path
 
 if __name__ == "__main__":
     file_name: str = sys.argv[1]
@@ -15,11 +17,10 @@ if __name__ == "__main__":
             .set_adjacencylist()
             .build()
         )
-        for node, nodes_chain in graph.adjacency_list.items():
-            print(node, end=" => ")
-            for item in nodes_chain:
-                print(item, end=" | ")
-            print()
+        algo: Djkstra = Djkstra(graph)
+        path: Path | None = algo.get_shortest_path(None)
+        path.print_path()
+
     except ValueError as e:
         print(e)
 

@@ -14,15 +14,19 @@ class Node:
         self.name: str = name
         self.typezone: Zonetype = typezone
         self.max_drones: int = max_drones
-        self.color: str
+        self.color: str = color
         self.cost: float
         self.current_drones: int = 0
-        self.id: int = 0
+        self.id: int = id
         self.__get_cost_zone()
 
     @override
     def __eq__(self, other: object) -> bool:
         return isinstance(other, Node) and self.id == other.id
+
+    @override
+    def __hash__(self) -> int:
+        return hash(self.id)
 
     def __get_cost_zone(self) -> None:
         match self.typezone:
@@ -56,7 +60,7 @@ class Edge:
 @dataclass(frozen=True)
 class NodeChain:
     node: Node
-    edge: Edge
+    edge: Edge | None
 
     @override
     def __str__(self) -> str:
