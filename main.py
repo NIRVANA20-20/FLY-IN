@@ -3,6 +3,7 @@ from parser import Parser
 from graph import Graph
 from algo import Djkstra
 from path import Path
+from simulation import Simulation
 
 if __name__ == "__main__":
     file_name: str = sys.argv[1]
@@ -18,8 +19,8 @@ if __name__ == "__main__":
             .build()
         )
         algo: Djkstra = Djkstra(graph)
-        path: Path | None = algo.get_shortest_path(None)
-        path.print_path()
+        simulation: Simulation = Simulation(graph, algo)
+        simulation.run()
 
     except ValueError as e:
         print(e)

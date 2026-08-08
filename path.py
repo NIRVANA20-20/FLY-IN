@@ -1,4 +1,4 @@
-from graph import Edge, Node
+from graph import Node, Edge
 
 
 class Path:

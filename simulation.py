@@ -1,8 +1,7 @@
-from Enums import ZoneKeyType
-from Graph import Graph, Edge, Node
-from Path import Path
-from Interfaces import ShortestPathAlgoInterface
-from Log import Log
+from enum_type import Zonetype
+from graph import Graph, Edge, Node
+from path import Path
+from algo import Djkstra
 
 
 class Drone:
@@ -12,22 +11,22 @@ class Drone:
         self.current_posi: int = 0
         self.path: Path = path
         self.goal: Node = goal
-        self.curr_zone: Node = self.path[0].node
+        self.curr_zone: Node = self.path[0][0]
         self.curr_conn: Edge | None = None
         self.is_finished: bool = False
 
     def reserve_next_move(self) -> bool:
         next_zone: Node | None = self.get_next_zone()
-        conn: Edge | None = self.path[self.current_posi].edge
+        conn: Edge | None = self.path[self.current_posi][1]
 
         if next_zone is None or conn is None:
             return False
 
         if (
-            next_zone.has_drone(self.id)
-            or conn.has_drone(self.id)
-            or not next_zone.is_available()
-            or not conn.is_available()
+            next_zone.check_drone(self.id)
+            or conn.check_drone(self.id)
+            or not next_zone.check_if_is_available()
+            or not conn.check_if_is_available()
         ):
             return False
 
@@ -96,7 +95,7 @@ class Drone:
         next_zone: Node | None = self.get_next_zone()
         if next_zone is None:
             return False
-        if next_zone.priority == ZoneKeyType.RESTRICTED:
+        if next_zone.priority == Zonetype.RESTRICTED:
             return True
         return False
 
@@ -124,13 +123,9 @@ class Drone:
 
 class Simulation:
 
-    def __init__(
-        self, graph: Graph, shortest_paths_algo: ShortestPathAlgoInterface
-    ) -> None:
+    def __init__(self, graph: Graph, algo: Djkstra) -> None:
         self.graph: Graph = graph
-        self.shortest_paths: list[Path] = shortest_paths_algo.find_k_shortests_paths(
-            self.graph
-        )
+        self.shortest_paths: list[Path] = algo.find_all_shortes_paths()
         self.drones: list[Drone] = self.set_drones()
         self.reserved_drones: list[Drone] = []
         self.moved_drones: list[Drone] = []

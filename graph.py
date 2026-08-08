@@ -16,7 +16,7 @@ class Node:
         self.max_drones: int = max_drones
         self.color: str = color
         self.cost: float
-        self.current_drones: int = 0
+        self.drones: set[int] = set()
         self.id: int = id
         self.__get_cost_zone()
 
@@ -39,9 +39,18 @@ class Node:
             case Zonetype.BLOCKED:
                 self.cost = float("inf")
 
+    def check_if_is_available(self) -> bool:
+        return len(self.drones) < self.max_drones
+
     @override
     def __str__(self) -> str:
         return f"{self.name}"
+
+    def check_drone(self, id: int) -> bool:
+        return id in self.drones
+
+    def add_drone(self, id: int) -> None:
+        self.drones.add(id)
 
 
 class Edge:
@@ -50,11 +59,18 @@ class Edge:
     ) -> None:
         self.zone_one: Node = zone_one
         self.zone_two: Node = zone_two
+        self.drones: set[int] = set()
         self.max_link_capacity: int = max_link_capacity
 
     @override
     def __str__(self) -> str:
         return f"[{self.zone_one}, {self.zone_two}]"
+
+    def check_drone(self, id: int) -> bool:
+        return id in self.drones
+
+    def check_if_is_available(self) -> bool:
+        return len(self.drones) < self.max_link_capacity
 
 
 @dataclass(frozen=True)
