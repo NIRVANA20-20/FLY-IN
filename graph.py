@@ -1,9 +1,8 @@
 from dataclasses import dataclass
-from typing_extensions import override
 from hup_object import EndHub, Hub, StartHub
 from parser import Parser
 from enum_type import Zonetype
-from typing import TypeAlias, Self, cast
+from typing import TypeAlias, Self, cast, override
 
 
 class Node:
@@ -52,6 +51,61 @@ class Node:
     def add_drone(self, id: int) -> None:
         self.drones.add(id)
 
+    def remove_drone(self, id: int) -> None:
+        if id in self.drones:
+            self.drones.remove(id)
+
+
+class Node:
+
+    def __init__(
+        self, *, name: str, typezone: Zonetype, max_drones: int, color: str, id: int
+    ) -> None:
+        self.name: str = name
+        self.typezone: Zonetype = typezone
+        self.max_drones: int = max_drones
+        self.color: str = color
+        self.cost: float
+        self.drones: set[int] = set()
+        self.id: int = id
+        self.__get_cost_zone()
+
+    @override
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, Node) and self.id == other.id
+
+    @override
+    def __hash__(self) -> int:
+        return hash(self.id)
+
+    def __get_cost_zone(self) -> None:
+        match self.typezone:
+            case Zonetype.NORMAL:
+                self.cost = 1
+            case Zonetype.RESTRICTED:
+                self.cost = 2
+            case Zonetype.PRIORITY:
+                self.cost = 1
+            case Zonetype.BLOCKED:
+                self.cost = float("inf")
+
+    def check_if_is_available(self) -> bool:
+        return len(self.drones) < self.max_drones
+
+    @override
+    def __str__(self) -> str:
+        return f"{self.name}"
+
+    def check_drone(self, id: int) -> bool:
+        return id in self.drones
+
+    def add_drone(self, id: int) -> None:
+        self.drones.add(id)
+
+    def remove_drone(self, id: int) -> None:
+        if id in self.drones:
+            self.drones.remove(id)
+
 
 class Edge:
     def __init__(
@@ -71,6 +125,12 @@ class Edge:
 
     def check_if_is_available(self) -> bool:
         return len(self.drones) < self.max_link_capacity
+
+    def add_drone(self, id: int) -> None:
+        self.drones.add(id)
+
+    def remove_drone(self, id: int) -> None:
+        self.drones.remove(id)
 
 
 @dataclass(frozen=True)

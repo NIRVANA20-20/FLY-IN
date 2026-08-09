@@ -1,6 +1,5 @@
 import re
-from typing import cast
-from typing_extensions import override
+from typing import cast, override
 from line import Line
 from metaclass import Singleton
 from metadata import Metadatahub, Metadataconnection

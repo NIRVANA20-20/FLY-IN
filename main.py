@@ -2,7 +2,6 @@ import sys
 from parser import Parser
 from graph import Graph
 from algo import Djkstra
-from path import Path
 from simulation import Simulation
 
 if __name__ == "__main__":
@@ -21,7 +20,6 @@ if __name__ == "__main__":
         algo: Djkstra = Djkstra(graph)
         simulation: Simulation = Simulation(graph, algo)
         simulation.run()
-
     except ValueError as e:
         print(e)
 
