@@ -1,9 +1,9 @@
-from hup_object import EndHub, StartHub, Hub
+from hub import EndHub, StartHub, Hub
 from line import Line
 from enum_type import Linetype
 from read_file import ReadFile
 from typing import cast
-from hub_parser import (
+from parsers import (
     Hubparser,
     Starthubparser,
     Endhubparser,
@@ -17,6 +17,13 @@ ParsedLine: TypeAlias = Nbdrones | Hub | StartHub | EndHub | Connectionparser
 
 
 class LineFactory:
+    """Factory that converts a `Line` into a parsed domain object.
+
+    Based on the detected `Linetype` of the provided `Line` instance this
+    factory returns a parsed representation such as `Nbdrones`, `Hub`,
+    `StartHub`, `EndHub` or `Connectionparser`.
+    """
+
     def __init__(self, line: Line):
         self.line: Line = line
 
@@ -27,14 +34,25 @@ class LineFactory:
             case Linetype.HUB:
                 return Hubparser(self.line.line, self.line.line_number).parse()
             case Linetype.START_HUB:
-                return Starthubparser(self.line.line, self.line.line_number).parse()
+                return Starthubparser(
+                    self.line.line, self.line.line_number
+                ).parse()  # Starthubparser parse
             case Linetype.END_HUB:
-                return Endhubparser(self.line.line, self.line.line_number).parse()
+                return Endhubparser(
+                    self.line.line, self.line.line_number
+                ).parse()  # Endhubparser parse
             case Linetype.CONNECTION:
                 return Connectionparser(self.line.line, self.line.line_number)
 
 
 class Parser:
+    """Top-level parser that reads an input file and builds parser objects.
+
+    The `Parser` uses `ReadFile` to iterate over input lines and stores the
+    parsed number of drones, hubs, start/end hubs and connections in
+    attributes for later use by the graph builder.
+    """
+
     def __init__(self, file_name: str) -> None:
         self.read: ReadFile = ReadFile(file_name)
         self.nbdrones: int = 0
@@ -44,18 +62,29 @@ class Parser:
         self.connection: dict[str, Connectionparser] = {}
 
     def read_and_parse(self) -> None:
+        """Read input file lines and populate parser attributes.
+
+        Iterates over the input stream and dispatches each line to the
+        appropriate specialized parser, updating internal state.
+        """
         for parse_line in self.read.read_file():
             if parse_line:
                 match parse_line.line_type:
                     case Linetype.NB_DRONES:
                         self.__set_nb_drones(
-                            cast(Nbdrones, LineFactory(parse_line).parse_line())
+                            cast(
+                                Nbdrones, LineFactory(parse_line).parse_line()
+                            )  # set nbdrones
                         )
                     case Linetype.HUB:
-                        self.__set_hub(cast(Hub, LineFactory(parse_line).parse_line()))
+                        self.__set_hub(
+                            cast(Hub, LineFactory(parse_line).parse_line())
+                        )  # set hub
                     case Linetype.START_HUB:
                         self.__set_start_hub(
-                            cast(StartHub, LineFactory(parse_line).parse_line())
+                            cast(
+                                StartHub, LineFactory(parse_line).parse_line()
+                            )  # set starthub
                         )
                     case Linetype.END_HUB:
                         self.__set_end_hub(
@@ -63,7 +92,10 @@ class Parser:
                         )
                     case Linetype.CONNECTION:
                         self.__set_connection(
-                            cast(Connectionparser, LineFactory(parse_line).parse_line())
+                            cast(
+                                Connectionparser,
+                                LineFactory(parse_line).parse_line(),
+                            )  # set connection
                         )
 
     def __set_nb_drones(self, nbdrones: Nbdrones) -> None:

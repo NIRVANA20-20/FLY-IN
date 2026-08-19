@@ -1,8 +1,15 @@
 import re
 from enum_type import Linetype
+from errors import ValidationError
 
 
 class Line:
+    """Representation of a single input line with detected type.
+
+    The class determines the line type (nb_drones, start_hub, end_hub,
+    hub, connection) during initialization and provides helpers to split
+    data and metadata portions when present.
+    """
 
     def __init__(self, line: str, line_number: int):
         self.line_number: int = line_number
@@ -23,15 +30,25 @@ class Line:
         elif self.line.startswith("connection:"):
             self.line_type = Linetype.CONNECTION
         else:
-            raise ValueError(f"the line {self.line_number} is not valid\n")
+            raise ValidationError(f"Invalid line on line {self.line_number}\n")
 
     def is_have_metadata(self) -> bool:
+        """Return True if this line includes a metadata bracket section.
+
+        Metadata is expected at the end of the line enclosed in `[...]`.
+        """
         pattern = re.compile(r"\[.*\]$")
         if not pattern.search(self.line):
             return False
         return True
 
     def divide_data_into_pieces(self):
+        """Split the line into (data, metadata) pieces.
+
+        Returns a tuple where the first element is the data portion (text
+        before any metadata) and the second element is the metadata string
+        or `None` when metadata is not present.
+        """
         if self.is_have_metadata():
             index_colon = self.line.index(":")
             index_right_square_bracket = self.line.rindex("]")

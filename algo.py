@@ -9,10 +9,23 @@ PathLinkType: TypeAlias = dict[Node, tuple[Node, Edge | None] | None]
 
 
 class Djkstra:
+    """Dijkstra-based shortest path finder adapted for zone costs.
+
+    This class computes shortest paths in the given `Graph` taking into
+    account the per-zone cost and optional node removals when searching for
+    disjoint equal-length routes.
+    """
+
     def __init__(self, graph: Graph) -> None:
         self.graph: Graph = graph
 
     def get_shortest_path(self, removed_node: Node | None) -> Path | None:
+        """Compute the shortest path from the graph start to end.
+
+        If `removed_node` is provided that node will be ignored during the
+        search. Returns a `Path` instance when a path is found, otherwise
+        returns `None`.
+        """
         counter = itertools.count()
         queue: list[tuple[float, int, Node]] = []
         nodes_visited: set[Node] = set()
@@ -28,7 +41,6 @@ class Djkstra:
 
         while queue:
             cost_node, _, current_node = heapq.heappop(queue)
-
             if (
                 cost_node != nodes_cost[current_node]
                 or current_node in nodes_visited
@@ -54,12 +66,20 @@ class Djkstra:
                 sum_cost: float = cost_node + nodes_chain.node.cost
                 if sum_cost < nodes_cost[nodes_chain.node]:
                     nodes_cost[nodes_chain.node] = sum_cost
-                    path_link[nodes_chain.node] = (current_node, nodes_chain.edge)
-                    heapq.heappush(queue, (sum_cost, next(counter), nodes_chain.node))
+                    path_link[nodes_chain.node] = (
+                        current_node,
+                        nodes_chain.edge,
+                    )  # path link
+                    heapq.heappush(
+                        queue, (sum_cost, next(counter), nodes_chain.node)
+                    )  # heap priority
 
         return None
 
     def __get_path(self, path_link: PathLinkType) -> Path:
+        """Reconstruct a `Path` from the predecessor links produced by the
+        search algorithm.
+        """
         path: Path = Path()
         current_node: Node | None = self.graph.end
 
@@ -75,25 +95,26 @@ class Djkstra:
         return path
 
     def find_all_shortes_paths(self) -> list[Path]:
+        """Find all shortest paths of equal length between start and end.
+
+        Returns a list of `Path` objects that have the same length as the
+        shortest path found. Raises `ValueError` if no path exists.
+        """
         paths: list[Path] = []
         path: Path | None
         removed: Node
-
         short_path: Path | None = self.get_shortest_path(None)
         if short_path is None:
             raise ValueError("No path exists in this graph")
-
         paths.append(short_path)
-
         for i in range(1, len(short_path.path) - 1):
             removed = short_path.path[i][0]
             path = self.get_shortest_path(removed)
             if path and path not in paths:
                 paths.append(path)
-
         paths = list(
             filter(
-                lambda path: len(path.path) == len(short_path.path),
+                lambda path: len(path) == len(short_path),
                 paths,
             )
         )

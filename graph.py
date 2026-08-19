@@ -1,18 +1,30 @@
 from dataclasses import dataclass
-from hup_object import EndHub, Hub, StartHub
+from hub import EndHub, Hub, StartHub
 from parser import Parser
 from enum_type import Zonetype
 from typing import TypeAlias, Self, cast, override
 
 
 class Node:
+    """Graph node representing a zone in the map.
+
+    Stores zone attributes such as `name`, `typezone`, `max_drones`, color,
+    and a set of currently present drone ids. The node computes its movement
+    cost based on the zone type during initialization.
+    """
 
     def __init__(
-        self, *, name: str, typezone: Zonetype, max_drones: int, color: str, id: int
+        self,
+        *,
+        name: str,
+        typezone: Zonetype,
+        max_drones: int | float,
+        color: str,
+        id: int,
     ) -> None:
         self.name: str = name
         self.typezone: Zonetype = typezone
-        self.max_drones: int = max_drones
+        self.max_drones: int | float = max_drones
         self.color: str = color
         self.cost: float
         self.drones: set[int] = set()
@@ -39,57 +51,7 @@ class Node:
                 self.cost = float("inf")
 
     def check_if_is_available(self) -> bool:
-        return len(self.drones) < self.max_drones
-
-    @override
-    def __str__(self) -> str:
-        return f"{self.name}"
-
-    def check_drone(self, id: int) -> bool:
-        return id in self.drones
-
-    def add_drone(self, id: int) -> None:
-        self.drones.add(id)
-
-    def remove_drone(self, id: int) -> None:
-        if id in self.drones:
-            self.drones.remove(id)
-
-
-class Node:
-
-    def __init__(
-        self, *, name: str, typezone: Zonetype, max_drones: int, color: str, id: int
-    ) -> None:
-        self.name: str = name
-        self.typezone: Zonetype = typezone
-        self.max_drones: int = max_drones
-        self.color: str = color
-        self.cost: float
-        self.drones: set[int] = set()
-        self.id: int = id
-        self.__get_cost_zone()
-
-    @override
-    def __eq__(self, other: object) -> bool:
-        return isinstance(other, Node) and self.id == other.id
-
-    @override
-    def __hash__(self) -> int:
-        return hash(self.id)
-
-    def __get_cost_zone(self) -> None:
-        match self.typezone:
-            case Zonetype.NORMAL:
-                self.cost = 1
-            case Zonetype.RESTRICTED:
-                self.cost = 2
-            case Zonetype.PRIORITY:
-                self.cost = 1
-            case Zonetype.BLOCKED:
-                self.cost = float("inf")
-
-    def check_if_is_available(self) -> bool:
+        """Return True when the node can accept additional drones."""
         return len(self.drones) < self.max_drones
 
     @override
@@ -111,6 +73,11 @@ class Edge:
     def __init__(
         self, *, zone_one: Node, zone_two: Node, max_link_capacity: int
     ) -> None:
+        """Undirected edge between two `Node` objects with a capacity.
+
+        The edge tracks drones that are currently on the link and enforces
+        a `max_link_capacity` constraint.
+        """
         self.zone_one: Node = zone_one
         self.zone_two: Node = zone_two
         self.drones: set[int] = set()
@@ -148,6 +115,13 @@ AdjacencyList: TypeAlias = dict[Node, list[NodeChain]]
 
 class Graph:
     class Builder:
+        """Helper to construct a `Graph` instance from parsed input.
+
+        The `Builder` converts parsed hubs and connections into `Node` and
+        `Edge` objects and assembles the adjacency list needed by the rest
+        of the system.
+        """
+
         def __init__(self, parser: Parser):
             self.parser: Parser = parser
             self.start: Node
@@ -216,6 +190,7 @@ class Graph:
             return graph
 
     def __init__(self, builder: Builder) -> None:
+        """Graph container holding nodes, adjacency list and drone count."""
         self.nb_drones: int = builder.nb_drones
         self.start: Node = builder.start
         self.end: Node = builder.end
