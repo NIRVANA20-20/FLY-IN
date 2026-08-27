@@ -37,10 +37,8 @@ class Line:
 
         Metadata is expected at the end of the line enclosed in `[...]`.
         """
-        pattern = re.compile(r"\[.*\]$")
-        if not pattern.search(self.line):
-            return False
-        return True
+        pattern = re.compile(r"\[.*=.*\]$")
+        return pattern.search(self.line) is not None
 
     def divide_data_into_pieces(self):
         """Split the line into (data, metadata) pieces.
@@ -51,13 +49,13 @@ class Line:
         """
         if self.is_have_metadata():
             index_colon = self.line.index(":")
-            index_right_square_bracket = self.line.rindex("]")
-            index_left_square_bracket = self.line.rindex("[")
+            right_square_bracket = self.line.rindex("]")
+            left_square_bracket = self.line.rindex("[")
             return (
-                self.line[index_colon + 1 : index_left_square_bracket].strip(),
+                self.line[index_colon + 1 : left_square_bracket].strip(),
                 self.line[
-                    index_left_square_bracket + 1 : index_right_square_bracket
-                ].strip(),
+                    left_square_bracket + 1 : right_square_bracket
+                ].strip(),  # metadata line
             )
         else:
             set_index_colon = self.line.index(":")

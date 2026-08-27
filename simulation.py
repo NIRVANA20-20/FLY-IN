@@ -184,9 +184,7 @@ class Simulation:
         prints the number of turns once complete.
         """
         self.log_drones_start()
-        all_finished: bool = False
-        new_line: bool = False
-        while not all_finished:
+        while not self.all_drones_finished():
             self.moved_drones.clear()
             for drone in self.drones:
                 if drone.is_finished:
@@ -199,18 +197,14 @@ class Simulation:
                         self.reserved_drones.append(drone)
                         continue
                 if drone.move():
-                    new_line = True
                     if drone in self.reserved_drones:
                         self.reserved_drones.remove(drone)
                     self.moved_drones.append(drone)
             for drone in self.moved_drones:
                 if drone not in self.reserved_drones:
                     drone.remove_drone_from_current_conn()
-            if new_line:
-                print()
-                new_line = False
+            print(self.turns)
             self.turns += 1
-            all_finished = self.all_drones_finished()
         print(self.turns - 1)
 
     def all_drones_finished(self) -> bool:

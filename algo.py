@@ -1,5 +1,6 @@
 import itertools
 import heapq
+import pathlib
 from typing import TypeAlias
 from path import Path
 from graph import Graph, Node, Edge
@@ -35,7 +36,6 @@ class Djkstra:
         path_link: PathLinkType = {
             node: None for node in self.graph.adjacency_list.keys()
         }
-
         nodes_cost[self.graph.start] = 0
         heapq.heappush(queue, (0, next(counter), self.graph.start))
 
@@ -83,12 +83,13 @@ class Djkstra:
         path: Path = Path()
         current_node: Node | None = self.graph.end
 
+        path.add_to_path((self.graph.end, None))
         while current_node:
             previous = path_link[current_node]
             if previous is None:
                 break
             previous_node, edge = previous
-            path.add_to_path((current_node, edge))
+            path.add_to_path((previous_node, edge))
             current_node = previous_node
 
         path.reverse_path()

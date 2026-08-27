@@ -18,7 +18,7 @@ class Path:
 
     def reverse_path(self) -> None:
         """Reverse the internal order of the path pairs in-place."""
-        self.path = self.path[::-1]
+        self.path.reverse()
 
     @override
     def __eq__(self, ot: object) -> bool:

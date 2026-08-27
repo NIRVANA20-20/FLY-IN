@@ -173,7 +173,7 @@ class Graph:
                 for node in self.adjacency_list.keys():
                     if node.name == hub_name:
                         return node
-            return self.__create_node(self.parser.dict_hub[hub_name])
+            return self.__create_node(self.parser.hubs[hub_name])
 
         def __create_node(self, hub: Hub) -> Node:
             self.id_node += 1

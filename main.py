@@ -5,6 +5,7 @@ This module parses the provided input, builds the graph, computes paths
 and runs the drone simulation, printing the result to stdout.
 """
 
+from os import wait
 import sys
 from parser import Parser
 from graph import Graph

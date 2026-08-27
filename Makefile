@@ -35,12 +35,11 @@ MYPY_FLAGS = --warn-return-any --warn-unused-ignores --ignore-missing-imports --
 
 
 run: env
-	$(PYTHON_PATH) $(MAIN) $(ARGS)
+	@$(PYTHON_PATH) $(MAIN) $(ARGS)
 
 
 env:
 	@if [ ! -d "$(VENV)" ]; then $(PYTHON) -m venv $(VENV); fi
-
 
 install: env
 	@$(PIP_PATH) install -r $(REQUIREMENTS)
@@ -51,6 +50,7 @@ lint: env
 	@$(PYTHON_PATH) -m flake8 $(FILES)
 
 
+
 clean:
 	$(RM) $(RM_FLAGS) $(CACHE)
 	$(RM) $(RM_FLAGS) $(VENV)
@@ -58,8 +58,3 @@ clean:
 
 debug:
 	$(PYTHON_PATH) -m pdb $(MAIN) $(ARGS)
-
-
-lint:
-	@$(PYTHON_PATH) -m flake8 $(FILES)
-	@$(PYTHON_PATH) -m $(MYPY) $(FILES) --strict

@@ -10,8 +10,8 @@ from parsers import (
     Nbdrones,
     Connectionparser,
 )
-
 from typing import TypeAlias
+from errors import ConnectionError, DataError
 
 ParsedLine: TypeAlias = Nbdrones | Hub | StartHub | EndHub | Connectionparser
 
@@ -58,8 +58,9 @@ class Parser:
         self.nbdrones: int = 0
         self.starthub: StartHub | None = None
         self.endhub: EndHub | None = None
-        self.dict_hub: dict[str, Hub] = {}
+        self.hubs: dict[str, Hub] = {}
         self.connection: dict[str, Connectionparser] = {}
+        self.connection_cont: int = 0
 
     def read_and_parse(self) -> None:
         """Read input file lines and populate parser attributes.
@@ -97,6 +98,7 @@ class Parser:
                                 LineFactory(parse_line).parse_line(),
                             )  # set connection
                         )
+        self.__check_connection_exist()
 
     def __set_nb_drones(self, nbdrones: Nbdrones) -> None:
         self.nbdrones = nbdrones.nb_drones
@@ -108,7 +110,51 @@ class Parser:
         self.endhub = endhub
 
     def __set_hub(self, hub: Hub) -> None:
-        self.dict_hub[hub.name] = hub
+        self.hubs[hub.name] = hub
 
     def __set_connection(self, connection: Connectionparser) -> None:
+        self.__check_connection_issues(connection)
+        self.connection_cont += 1
         self.connection[connection.name] = connection
+
+    def __check_connection_issues(self, connection: Connectionparser) -> None:
+        if not self.__check_if_name_of_connection_is_exist(
+            connection.source_name, connection.line_number
+        ):  # check source name
+            raise ConnectionError(
+                f"Error in line {connection.line_number}: "
+                + f"source node [{connection.source_name}] does not exist"
+            )
+        if not self.__check_if_name_of_connection_is_exist(
+            connection.destination_name, connection.line_number
+        ):  # check destination name
+            raise ConnectionError(
+                f"Error in line {connection.line_number}: "
+                + f"destination node [{connection.destination_name}] "
+                + "does not exist"
+            )
+
+    def __check_if_name_of_connection_is_exist(
+        self, name_connection: str, line_number: int
+    ) -> bool:  # check if exixst
+
+        if self.starthub and self.endhub and len(self.hubs):
+            if name_connection == self.starthub.name:
+                return True
+            elif name_connection == self.endhub.name:
+                return True
+            elif name_connection in self.hubs.keys():
+                return True
+        else:
+            raise DataError(
+                f"Error in line {line_number}: "
+                + "incomplete data. "
+                + "You must define the hubs before creating connections."
+            )
+        return False
+
+    def __check_connection_exist(self) -> None:
+        if self.connection_cont == 0:
+            raise DataError(
+                "Error: The map must have at least one connection."
+            )  # connection not exist

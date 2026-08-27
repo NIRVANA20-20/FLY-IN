@@ -2,7 +2,6 @@ from enum import Enum
 
 
 class AnsiColor(str, Enum):
-
     """ANSI escape sequences for a selection of terminal colors."""
 
     RESET = "\033[0m"
@@ -59,7 +58,7 @@ class DroneLogger:
         cls, drone_id: int, zone_name: str, zone_color: str
     ) -> None:  # show the moves
         code = cls.get_color_code(zone_color)
-        print(f"D{drone_id}-{code}{zone_name}", end=f"{AnsiColor.WHITE}  ")
+        print(f"D{drone_id}-{code}{zone_name}", end=" ")
 
     @classmethod
     def show_move_conn(

@@ -8,3 +8,11 @@ class ValidationError(FlyInError):
 
 class DuplicateError(FlyInError):
     """Raised when duplicate data is detected."""
+
+
+class ConnectionError(FlyInError):
+    """Raised when connection data issues."""
+
+
+class DataError(FlyInError):
+    """Raised in data issues."""

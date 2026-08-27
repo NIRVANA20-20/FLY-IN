@@ -100,6 +100,7 @@ number of turns.)
 # Resources
 
 - Dijkstra's algorithm — classic reference: https://www.datacamp.com/tutorial/dijkstra-algorithm-in-python
+- Adjacency List representation of graphs: https://datagy.io/representing-graphs-in-python/
 - Python's `heapq` module documentation: https://docs.python.org/3/library/heapq.html
 - ANSI color codes overview: https://en.wikipedia.org/wiki/ANSI_escape_code
 
