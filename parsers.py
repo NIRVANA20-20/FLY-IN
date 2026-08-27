@@ -1,19 +1,35 @@
 import re
-from typing import cast, override
+from typing import cast, Self
+from typing_extensions import override
 from enum_type import Linetype
 from line import Line
-from metaclass import Singleton
 from metadata import Metadatahub, Metadataconnection
 from hub import Hub, StartHub, EndHub
 from errors import ValidationError, DuplicateError
 
 
-class Nbdrones(Line, metaclass=Singleton["Nbdrones"]):
+class Nbdrones(Line):
     """Parser for the `nb_drones` configuration line.
 
     Enforces the expected syntax and converts the parsed value to an
     integer stored in `self.nb_drones`.
     """
+
+    _instance: Self | None = None
+
+    def __new__(cls, line: str, line_number: int) -> Self:
+        """Create or return the singleton instance.
+
+        If an instance does not yet exist, one is created and returned.
+        If an instance already exists a `DuplicateError` is raised. The
+        second argument in `args` is used for reporting the line number
+        in the error message.
+        """
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+        else:
+            raise DuplicateError(f"Duplicate hub found on line {line_number}")
+        return cls._instance
 
     def __init__(self, line: str, line_number: int) -> None:
         super().__init__(line, line_number)
@@ -103,7 +119,7 @@ class Hubparser(Line):
     def __parse_part_two(self, data: str | None, line_type: Linetype) -> None:
         self.hub.set_metadata(Metadatahub(data, self.line_number, line_type))
 
-    def __check_if_name_is_valid(self):
+    def __check_if_name_is_valid(self) -> None:
         if "-" in self.hub.name:
             raise ValidationError(
                 "Hub names cannot contain dashes or spaces",
@@ -111,16 +127,31 @@ class Hubparser(Line):
             )
 
     @classmethod
-    def check_duplicate(cls, name: str, line_number: int):
+    def check_duplicate(cls, name: str, line_number: int) -> None:
         if name in cls._instance_name_attr:
             raise DuplicateError(f"Duplicate hub name on line {line_number}")
         cls._instance_name_attr.append(name)
 
 
-class Starthubparser(Hubparser, metaclass=Singleton["Starthubparser"]):
+class Starthubparser(Hubparser):
     """Parser specialized for the single `start_hub` definition."""
 
     _instance_name_attr: list[str] = []
+    _instance: Self | None = None
+
+    def __new__(cls, line: str, line_number: int) -> Self:
+        """Create or return the singleton instance.
+
+        If an instance does not yet exist, one is created and returned.
+        If an instance already exists a `DuplicateError` is raised. The
+        second argument in `args` is used for reporting the line number
+        in the error message.
+        """
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+        else:
+            raise DuplicateError(f"Duplicate hub found on line {line_number}")
+        return cls._instance
 
     def __init__(self, line: str, line_number: int) -> None:
         super().__init__(line, line_number)
@@ -136,10 +167,25 @@ class Starthubparser(Hubparser, metaclass=Singleton["Starthubparser"]):
         return cast(StartHub, super().parse())
 
 
-class Endhubparser(Hubparser, metaclass=Singleton["Endhubparser"]):
+class Endhubparser(Hubparser):
     """Parser specialized for the single `end_hub` definition."""
 
     _instance_name_attr: list[str] = []
+    _instance: Self | None = None
+
+    def __new__(cls, line: str, line_number: int) -> Self:
+        """Create or return the singleton instance.
+
+        If an instance does not yet exist, one is created and returned.
+        If an instance already exists a `DuplicateError` is raised. The
+        second argument in `args` is used for reporting the line number
+        in the error message.
+        """
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+        else:
+            raise DuplicateError(f"Duplicate hub found on line {line_number}")
+        return cls._instance
 
     def __init__(self, line: str, line_number: int) -> None:
         super().__init__(line, line_number)
@@ -182,15 +228,7 @@ class Connectionparser(Line):
                 f"Invalid connection data on line {self.line_number}"
             )  # Invalid connection
 
-    @override
-    def __str__(self):
-        return (
-            f"name {self.name} source {self.source_name}"
-            f" destination_name {self.destination_name}"
-            f" metadata {self.max_link_capacity}"
-        )
-
-    def check_valid_connection(self):
+    def check_valid_connection(self) -> None:
         if self.destination_name == self.source_name:
             raise DuplicateError(
                 f"Duplicate connection on line {self.line_number}"

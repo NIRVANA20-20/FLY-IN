@@ -3,14 +3,13 @@ from line import Line
 
 
 class ReadFile:
-
     """Simple file reader that yields non-empty, non-comment lines.
 
     The reader strips whitespace and skips empty lines and lines that start
     with `#`. Each yielded item is a `Line` object including the raw text
-    and its 1-based line number in the file. """
+    and its 1-based line number in the file."""
 
-    def __init__(self, file_name: str):
+    def __init__(self, file_name: str) -> None:
         self.file_name: str = file_name
         self.line_number: int = 0
 

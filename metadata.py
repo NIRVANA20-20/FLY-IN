@@ -1,4 +1,4 @@
-from typing import override
+from typing_extensions import override
 from enum_type import Zonetype, Linetype
 from errors import ValidationError
 import re
@@ -37,7 +37,7 @@ class Metadatahub(Metadata):
         self.__parser()
 
     @override
-    def __str__(self):
+    def __str__(self) -> str:
         return (
             f"zone type {self.zone}"
             + f"color {self.color} max_drones {self.max_drones}"
@@ -61,7 +61,7 @@ class Metadatahub(Metadata):
             return float("inf")
         return 1
 
-    def __set_value_metadata(self, line: str):
+    def __set_value_metadata(self, line: str) -> None:
         match: list[tuple[str, str]] = re.findall(
             r"(\w+)=(?P<value>\S+)", line
         )  # check match
@@ -95,10 +95,10 @@ class Metadatahub(Metadata):
                     f"Invalid zone type '{value}' on line {self.line_number}."
                 )
 
-    def __set_color(self, value: str):
+    def __set_color(self, value: str) -> None:
         self.color = value
 
-    def __set_max_drone(self, value: str):
+    def __set_max_drone(self, value: str) -> None:
         if not value.isdigit():
             raise ValidationError(
                 f"Invalid max_drones value '{value}'"
@@ -123,10 +123,10 @@ class Metadataconnection(Metadata):
         self.__parcer()
 
     @override
-    def __str__(self):
+    def __str__(self) -> str:
         return f"max capacity  {self.max_link_capacity}"
 
-    def __parcer(self):
+    def __parcer(self) -> None:
         if self.line is not None:
             self.check_is_valid_data(self.line)
             self.__set_value_metadata(self.line)
@@ -137,7 +137,7 @@ class Metadataconnection(Metadata):
                 f"Invalid connection metadata on line {self.line_number}"
             )
 
-    def __set_value_metadata(self, line: str):
+    def __set_value_metadata(self, line: str) -> None:
         match: list[tuple[str, str]] = re.findall(r"(\w+)=(\d+)", line)
         if not match:
             raise ValidationError(

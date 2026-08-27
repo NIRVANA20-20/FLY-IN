@@ -1,4 +1,3 @@
-from typing import override
 from metadata import Metadatahub
 
 
@@ -9,14 +8,10 @@ class Hub:
     `Metadatahub` object describing zone type, color and capacity.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.name: str
         self.coordone: tuple[int, int]
         self.metadata: Metadatahub
-
-    @override
-    def __str__(self) -> str:
-        return f"{self.name}, {self.metadata}"
 
     def set_name_hub(self, name: str) -> None:
         self.name = name

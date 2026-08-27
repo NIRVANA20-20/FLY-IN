@@ -11,7 +11,7 @@ class Line:
     data and metadata portions when present.
     """
 
-    def __init__(self, line: str, line_number: int):
+    def __init__(self, line: str, line_number: int) -> None:
         self.line_number: int = line_number
         self.line: str = line
         self.line_type: Linetype
@@ -40,7 +40,7 @@ class Line:
         pattern = re.compile(r"\[.*=.*\]$")
         return pattern.search(self.line) is not None
 
-    def divide_data_into_pieces(self):
+    def divide_data_into_pieces(self) -> tuple[str, str | None]:
         """Split the line into (data, metadata) pieces.
 
         Returns a tuple where the first element is the data portion (text
@@ -52,11 +52,11 @@ class Line:
             right_square_bracket = self.line.rindex("]")
             left_square_bracket = self.line.rindex("[")
             return (
-                self.line[index_colon + 1 : left_square_bracket].strip(),
+                self.line[index_colon + 1:left_square_bracket].strip(),
                 self.line[
-                    left_square_bracket + 1 : right_square_bracket
+                    left_square_bracket + 1:right_square_bracket
                 ].strip(),  # metadata line
             )
         else:
-            set_index_colon = self.line.index(":")
-            return (self.line[set_index_colon + 1 :].strip(), None)
+            index_colon = self.line.index(":")
+            return (self.line[index_colon + 1:].strip(), None)

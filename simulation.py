@@ -1,3 +1,5 @@
+from typing_extensions import override
+
 from enum_type import Zonetype
 from graph import Graph, Edge, Node
 from path import Path
@@ -153,6 +155,7 @@ class Drone:
             next_zone.color,
         )
 
+    @override
     def __str__(self) -> str:
         return f"D{self.id}-{self.curr_zone.name}"
 

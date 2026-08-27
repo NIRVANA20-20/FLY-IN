@@ -24,7 +24,7 @@ class LineFactory:
     `StartHub`, `EndHub` or `Connectionparser`.
     """
 
-    def __init__(self, line: Line):
+    def __init__(self, line: Line) -> None:
         self.line: Line = line
 
     def parse_line(self) -> ParsedLine:

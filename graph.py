@@ -1,8 +1,10 @@
 from dataclasses import dataclass
+
+from typing_extensions import override
 from hub import EndHub, Hub, StartHub
 from parser import Parser
 from enum_type import Zonetype
-from typing import TypeAlias, Self, cast, override
+from typing import TypeAlias, Self, cast
 
 
 class Node:
