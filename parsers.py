@@ -32,12 +32,24 @@ class Nbdrones(Line):
         return cls._instance
 
     def __init__(self, line: str, line_number: int) -> None:
+        """Initialize the parser and immediately validate the line.
+
+        Args:
+            line: Raw `nb_drones` line.
+            line_number: Line number used for error reporting.
+        """
         super().__init__(line, line_number)
         self.nb_drones: int
         self.__pattern = re.compile(r"^(nb_drones:)\s+(-?\S+)$")
         self.parse()
 
     def check_is_valid_data(self) -> None:
+        """Validate the `nb_drones` line syntax.
+
+        Raises:
+            ValidationError: If the input line does not match the expected
+                pattern.
+        """
         if not self.__pattern.match(self.line):
             raise ValidationError(
                 f"Invalid nb_drones data on line {self.line_number}"
@@ -71,6 +83,12 @@ class Hubparser(Line):
     _instance_name_attr: list[str] = []
 
     def __init__(self, line: str, line_number: int) -> None:
+        """Initialize the hub parser for a single line.
+
+        Args:
+            line: Raw hub line.
+            line_number: Line number used for error reporting.
+        """
         super().__init__(line, line_number)
         self.hub: Hub = Hub()
         self.__pattern = re.compile(
@@ -78,6 +96,12 @@ class Hubparser(Line):
         )  # regex pattern
 
     def check_is_valid_data(self) -> None:
+        """Validate the base hub syntax.
+
+        Raises:
+            ValidationError: If the line does not match the expected hub
+                syntax.
+        """
         if not self.__pattern.match(self.line):
             raise ValidationError(
                 f"Invalid hub data on line {self.line_number}"
@@ -97,6 +121,7 @@ class Hubparser(Line):
         return self.hub
 
     def __parse_part_one(self, data: str) -> None:
+        """Parse and validate the hub name and coordinates."""
         pattern = re.compile(r"[\S+]+\s(\S+)\s(\S+)$")
         if not pattern.match(data):
             raise ValidationError(
@@ -117,9 +142,11 @@ class Hubparser(Line):
         self.__check_if_name_is_valid()
 
     def __parse_part_two(self, data: str | None, line_type: Linetype) -> None:
+        """Parse and attach the hub metadata section."""
         self.hub.set_metadata(Metadatahub(data, self.line_number, line_type))
 
     def __check_if_name_is_valid(self) -> None:
+        """Reject hub names that contain disallowed dash characters."""
         if "-" in self.hub.name:
             raise ValidationError(
                 "Hub names cannot contain dashes or spaces",
@@ -128,6 +155,7 @@ class Hubparser(Line):
 
     @classmethod
     def check_duplicate(cls, name: str, line_number: int) -> None:
+        """Reject duplicate hub names within the parsed input."""
         if name in cls._instance_name_attr:
             raise DuplicateError(f"Duplicate hub name on line {line_number}")
         cls._instance_name_attr.append(name)
@@ -154,6 +182,12 @@ class Starthubparser(Hubparser):
         return cls._instance
 
     def __init__(self, line: str, line_number: int) -> None:
+        """Initialize the start-hub parser and its target object.
+
+        Args:
+            line: Raw start-hub line.
+            line_number: Line number used for error reporting.
+        """
         super().__init__(line, line_number)
         self.starthub: StartHub = StartHub()
 
@@ -188,6 +222,12 @@ class Endhubparser(Hubparser):
         return cls._instance
 
     def __init__(self, line: str, line_number: int) -> None:
+        """Initialize the end-hub parser and its target object.
+
+        Args:
+            line: Raw end-hub line.
+            line_number: Line number used for error reporting.
+        """
         super().__init__(line, line_number)
         self.endhub: EndHub = EndHub()
 
@@ -211,6 +251,12 @@ class Connectionparser(Line):
     _group_connection: list[tuple[str, str]] = []
 
     def __init__(self, line: str, line_number: int) -> None:
+        """Initialize the connection parser and validate the line.
+
+        Args:
+            line: Raw connection line.
+            line_number: Line number used for error reporting.
+        """
         super().__init__(line, line_number)
         self.name: str
         self.source_name: str
@@ -223,12 +269,19 @@ class Connectionparser(Line):
         self.check_valid_connection()
 
     def check_is_valid_data(self) -> None:
+        """Validate the base connection syntax.
+
+        Raises:
+            ValidationError: If the line does not match the expected
+                connection syntax.
+        """
         if not self.__pattern.match(self.line):
             raise ValidationError(
                 f"Invalid connection data on line {self.line_number}"
             )  # Invalid connection
 
     def check_valid_connection(self) -> None:
+        """Reject self-connections and duplicate connection pairs."""
         if self.destination_name == self.source_name:
             raise DuplicateError(
                 f"Duplicate connection on line {self.line_number}"
@@ -253,6 +306,7 @@ class Connectionparser(Line):
         self.__parse_part_two(line_part_metadata)
 
     def __parse_part_one(self, data: str) -> None:
+        """Split the connection endpoints and store their names."""
         split_data: list[str] = re.split(r"-", data)
         if len(split_data) != 2:
             raise ValidationError(
@@ -263,6 +317,7 @@ class Connectionparser(Line):
         self.destination_name = split_data[1]
 
     def __parse_part_two(self, data: str | None) -> None:
+        """Parse optional connection metadata and store capacity."""
         metadata: Metadataconnection = Metadataconnection(
             data, self.line_number
         )  # args metadata

@@ -11,6 +11,12 @@ class Metadata:
     """
 
     def __init__(self, line: str | None, line_number: int) -> None:
+        """Initialize base metadata state.
+
+        Args:
+            line: Raw metadata text or `None` when metadata is absent.
+            line_number: Line number used for error reporting.
+        """
         self.line: str | None = line
         self.line_number: int = line_number
 
@@ -26,6 +32,13 @@ class Metadatahub(Metadata):
     def __init__(
         self, line: str | None, line_number: int, line_type: Linetype
     ) -> None:  # args of Metadatahub
+        """Initialize hub metadata and parse the provided value string.
+
+        Args:
+            line: Raw metadata text or `None` when metadata is absent.
+            line_number: Line number used for error reporting.
+            line_type: Type of hub line that owns this metadata.
+        """
         super().__init__(line, line_number)
         self.line_type: Linetype = line_type
         self.zone: Zonetype = Zonetype.NORMAL
@@ -38,17 +51,28 @@ class Metadatahub(Metadata):
 
     @override
     def __str__(self) -> str:
+        """Return a readable summary of the parsed hub metadata."""
         return (
             f"zone type {self.zone}"
             + f"color {self.color} max_drones {self.max_drones}"
         )
 
     def __parser(self) -> None:
+        """Validate and apply metadata when a value string is present."""
         if self.line is not None:
             self.check_is_valid_data(self.line)
             self.__set_value_metadata(self.line)
 
     def check_is_valid_data(self, line: str) -> None:
+        """Validate the metadata tokens against the supported syntax.
+
+        Args:
+            line: Metadata string to validate.
+
+        Raises:
+            ValidationError: If any token does not match the expected
+                ``key=value`` format.
+        """
         for token in line.split():
             if not self.__pattern.match(token):
                 raise ValidationError(
@@ -56,12 +80,14 @@ class Metadatahub(Metadata):
                 )
 
     def __check_if_zone_is_start_or_end(self) -> float | int:
+        """Return the default capacity for start and end hubs."""
         list_check: list[Linetype] = [Linetype.START_HUB, Linetype.END_HUB]
         if self.line_type in list_check:
             return float("inf")
         return 1
 
     def __set_value_metadata(self, line: str) -> None:
+        """Apply each parsed metadata key to the current object."""
         match: list[tuple[str, str]] = re.findall(
             r"(\w+)=(?P<value>\S+)", line
         )  # check match
@@ -80,6 +106,7 @@ class Metadatahub(Metadata):
                     )
 
     def __set_zone(self, value: str) -> None:
+        """Set the hub zone type from a metadata value."""
 
         match value:
             case "normal":
@@ -96,9 +123,11 @@ class Metadatahub(Metadata):
                 )
 
     def __set_color(self, value: str) -> None:
+        """Set the display color from a metadata value."""
         self.color = value
 
     def __set_max_drone(self, value: str) -> None:
+        """Set the maximum drone count from a metadata value."""
         if not value.isdigit():
             raise ValidationError(
                 f"Invalid max_drones value '{value}'"
@@ -115,6 +144,12 @@ class Metadataconnection(Metadata):
     """
 
     def __init__(self, line: str | None, line_number: int) -> None:
+        """Initialize connection metadata and parse its capacity.
+
+        Args:
+            line: Raw metadata text or `None` when metadata is absent.
+            line_number: Line number used for error reporting.
+        """
         super().__init__(line, line_number)
         self.max_link_capacity: int = 1
         self.__pattern = re.compile(
@@ -124,20 +159,32 @@ class Metadataconnection(Metadata):
 
     @override
     def __str__(self) -> str:
+        """Return a readable summary of the parsed connection metadata."""
         return f"max capacity  {self.max_link_capacity}"
 
     def __parcer(self) -> None:
+        """Validate and apply connection metadata when present."""
         if self.line is not None:
             self.check_is_valid_data(self.line)
             self.__set_value_metadata(self.line)
 
     def check_is_valid_data(self, line: str) -> None:
+        """Validate the connection metadata syntax.
+
+        Args:
+            line: Metadata string to validate.
+
+        Raises:
+            ValidationError: If the metadata does not match the expected
+                ``max_link_capacity=value`` format.
+        """
         if not self.__pattern.match(line):
             raise ValidationError(
                 f"Invalid connection metadata on line {self.line_number}"
             )
 
     def __set_value_metadata(self, line: str) -> None:
+        """Extract and store the connection capacity from metadata."""
         match: list[tuple[str, str]] = re.findall(r"(\w+)=(\d+)", line)
         if not match:
             raise ValidationError(

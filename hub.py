@@ -9,17 +9,21 @@ class Hub:
     """
 
     def __init__(self) -> None:
+        """Initialize an empty hub container."""
         self.name: str
         self.coordone: tuple[int, int]
         self.metadata: Metadatahub
 
     def set_name_hub(self, name: str) -> None:
+        """Store the hub name."""
         self.name = name
 
     def set_coordone(self, coordone: tuple[int, int]) -> None:
+        """Store the hub coordinates."""
         self.coordone = coordone
 
     def set_metadata(self, metadata_hub: Metadatahub) -> None:
+        """Store parsed metadata for the hub."""
         self.metadata = metadata_hub
 
 

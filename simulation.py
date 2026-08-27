@@ -15,6 +15,13 @@ class Drone:
     """
 
     def __init__(self, id: int, path: Path, goal: Node) -> None:
+        """Initialize a drone assigned to a path.
+
+        Args:
+            id: Drone identifier.
+            path: Path assigned to the drone.
+            goal: Destination node for the drone.
+        """
         self.id: int = id
         self.current_posi: int = 0
         self.path: Path = path
@@ -74,6 +81,15 @@ class Drone:
         conn: Edge,
         next_zone: Node,
     ) -> bool:
+        """Move the drone into a regular zone when capacity allows.
+
+        Args:
+            conn: Connection used for the move.
+            next_zone: Destination zone.
+
+        Returns:
+            True when the move succeeds, otherwise False.
+        """
         if self.curr_conn is None:
             if conn.check_if_is_available():
                 self.curr_zone.remove_drone(self.id)
@@ -94,6 +110,15 @@ class Drone:
         conn: Edge,
         next_zone: Node,
     ) -> bool:
+        """Complete a reserved move into a restricted zone.
+
+        Args:
+            conn: Reserved connection used for the move.
+            next_zone: Destination zone.
+
+        Returns:
+            True when the move succeeds, otherwise False.
+        """
         if self.curr_conn is not None and self.has_reserved_next_move(
             conn, next_zone
         ):  # check reserve
@@ -112,34 +137,41 @@ class Drone:
         conn: Edge,
         next_zone: Node,
     ) -> bool:
+        """Return True when both the edge and zone are reserved."""
         return conn.check_drone(self.id) and next_zone.check_drone(self.id)
 
     def is_next_zone_restricted(self) -> bool:
+        """Return True when the next zone is restricted."""
         next_zone: Node | None = self.get_next_zone()
         if next_zone is None:
             return False
         return next_zone.typezone == Zonetype.RESTRICTED
 
     def get_next_zone(self) -> Node | None:
+        """Return the next node in the assigned path, if any."""
         next_pos: int = self.current_posi + 1
         if next_pos >= len(self.path.path):
             return None
         return self.path.path[next_pos][0]
 
     def get_next_connection(self) -> Edge | None:
+        """Return the next edge in the assigned path, if any."""
         if self.current_posi >= len(self.path.path):
             return None
         return self.path.path[self.current_posi][1]
 
     def remove_drone_from_current_conn(self) -> None:
+        """Remove the drone from its current reserved connection."""
         if self.curr_conn is not None:
             self.curr_conn.remove_drone(self.id)
             self.curr_conn = None
 
     def is_goal_zone(self) -> bool:
+        """Return True when the drone has reached its destination."""
         return self.curr_zone == self.goal
 
     def log_drone_zone(self) -> None:
+        """Log the drone's current zone."""
         DroneLogger.show_move_zone(
             self.id,
             self.curr_zone.name,
@@ -147,6 +179,7 @@ class Drone:
         )
 
     def log_dron_conn(self, next_zone: Node) -> None:
+        """Log a move from the current zone to the next zone."""
         DroneLogger.show_move_conn(
             self.id,
             self.curr_zone.name,
@@ -157,6 +190,7 @@ class Drone:
 
     @override
     def __str__(self) -> str:
+        """Return a compact textual representation of the drone."""
         return f"D{self.id}-{self.curr_zone.name}"
 
 
@@ -173,6 +207,12 @@ class Simulation:
         graph: Graph,
         algo: Djkstra,
     ) -> None:
+        """Initialize the simulation from a graph and path solver.
+
+        Args:
+            graph: Graph containing the map and drone count.
+            algo: Path solver used to compute shortest routes.
+        """
         self.graph: Graph = graph
         self.shortest_paths: list[Path] = algo.find_all_shortes_paths()
         self.drones: list[Drone] = self.set_drones()
@@ -211,6 +251,7 @@ class Simulation:
         print(self.turns - 1)
 
     def all_drones_finished(self) -> bool:
+        """Return True when every drone has reached its destination."""
         for drone in self.drones:
             if not drone.is_finished:
                 return False

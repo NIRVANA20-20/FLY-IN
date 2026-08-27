@@ -13,7 +13,11 @@ class Zonetype(Enum):
 
 
 class Linetype(Enum):
-    """Enumeration representing the different kinds of input lines."""
+    """Enumeration representing the different kinds of input lines.
+
+    The parser uses these values to dispatch each raw line to the correct
+    specialized parser.
+    """
     NB_DRONES = auto()
     HUB = auto()
     START_HUB = auto()

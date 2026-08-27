@@ -12,12 +12,19 @@ class Line:
     """
 
     def __init__(self, line: str, line_number: int) -> None:
+        """Initialize a raw input line.
+
+        Args:
+            line: The raw text of the line.
+            line_number: The 1-based line number in the input file.
+        """
         self.line_number: int = line_number
         self.line: str = line
         self.line_type: Linetype
         self.__set_type_line()
 
     def __set_type_line(self) -> None:
+        """Detect and store the line type from its prefix."""
 
         if self.line.startswith("nb_drones:"):
             self.line_type = Linetype.NB_DRONES

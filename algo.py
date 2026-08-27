@@ -18,6 +18,11 @@ class Djkstra:
     """
 
     def __init__(self, graph: Graph) -> None:
+        """Initialize the shortest-path solver for a graph.
+
+        Args:
+            graph: Graph on which paths will be computed.
+        """
         self.graph: Graph = graph
 
     def get_shortest_path(self, removed_node: Node | None) -> Path | None:

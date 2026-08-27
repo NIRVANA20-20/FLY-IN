@@ -10,6 +10,11 @@ class ReadFile:
     and its 1-based line number in the file."""
 
     def __init__(self, file_name: str) -> None:
+        """Initialize the file reader.
+
+        Args:
+            file_name: Path to the input file.
+        """
         self.file_name: str = file_name
         self.line_number: int = 0
 

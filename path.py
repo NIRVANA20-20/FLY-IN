@@ -10,6 +10,7 @@ class Path:
     """
 
     def __init__(self) -> None:
+        """Initialize an empty path."""
         self.path: list[tuple[Node, Edge | None]] = []
 
     def add_to_path(self, content: tuple[Node, Edge | None]) -> None:

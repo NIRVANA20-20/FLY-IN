@@ -57,6 +57,13 @@ class DroneLogger:
     def show_move_zone(
         cls, drone_id: int, zone_name: str, zone_color: str
     ) -> None:  # show the moves
+        """Print a drone move into a zone using the zone color.
+
+        Args:
+            drone_id: Identifier of the drone being logged.
+            zone_name: Name of the destination zone.
+            zone_color: Color name used to render the zone.
+        """
         code = cls.get_color_code(zone_color)
         print(f"D{drone_id}-{code}{zone_name}", end=" ")
 
@@ -69,6 +76,15 @@ class DroneLogger:
         start_color: str,
         end_color: str,
     ) -> None:
+        """Print a drone move across a connection with colored zones.
+
+        Args:
+            drone_id: Identifier of the drone being logged.
+            start_zone: Name of the origin zone.
+            end_zone: Name of the destination zone.
+            start_color: Color name used for the origin zone.
+            end_color: Color name used for the destination zone.
+        """
         start_code = cls.get_color_code(start_color)
         end_code = cls.get_color_code(end_color)
         print(f"D{drone_id}-", end="")
