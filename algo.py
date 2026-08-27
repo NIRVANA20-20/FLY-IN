@@ -1,7 +1,7 @@
 import itertools
 import heapq
-import pathlib
 from typing import TypeAlias
+from errors import ValidationError
 from path import Path
 from graph import Graph, Node, Edge
 from enum_type import Zonetype
@@ -99,14 +99,14 @@ class Djkstra:
         """Find all shortest paths of equal length between start and end.
 
         Returns a list of `Path` objects that have the same length as the
-        shortest path found. Raises `ValueError` if no path exists.
+        shortest path found. Raises `ValidationError` if no path exists.
         """
         paths: list[Path] = []
         path: Path | None
         removed: Node
         short_path: Path | None = self.get_shortest_path(None)
         if short_path is None:
-            raise ValueError("No path exists in this graph")
+            raise ValidationError("No path exists in this graph")
         paths.append(short_path)
         for i in range(1, len(short_path.path) - 1):
             removed = short_path.path[i][0]

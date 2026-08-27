@@ -36,6 +36,8 @@ class Nbdrones(Line, metaclass=Singleton["Nbdrones"]):
         """
         self.check_is_valid_data()
         nb_drones, _ = self.divide_data_into_pieces()
+        if nb_drones[0] == "+":
+            nb_drones = nb_drones[1:]
         if not nb_drones.isdigit():
             raise ValidationError(
                 f"nb_drones on line {self.line} must be an integer"
@@ -87,7 +89,11 @@ class Hubparser(Line):
         split_data: list[str] = re.split(r"\s", data)
         self.hub.set_name_hub(split_data[0])
         Hubparser.check_duplicate(self.hub.name, self.line_number)
-        if not split_data[1].isdigit() and not split_data[2].isdigit():
+        if split_data[1][0] == "+" or split_data[1][0] == "-":
+            split_data[1] = split_data[1][1:]
+        if split_data[2][0] == "+" or split_data[2][0] == "-":
+            split_data[2] = split_data[2][1:]
+        if not split_data[1].isdigit() or not split_data[2].isdigit():
             raise ValidationError(
                 f"Invalid coordinates (x, y) in line {self.line_number}"
             )
